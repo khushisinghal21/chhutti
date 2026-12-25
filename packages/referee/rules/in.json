@@ -1,0 +1,44 @@
+{
+  "country": "IN",
+  "note": "India only, on purpose (CHHUTTI_SPEC.md v1.4 S3.4). No second country file, no picker, no placeholder. decideTurn() takes this object as a parameter and loads no file itself -- every caller (the site action, the tests, the evaluation harness) must load and pass this same file.",
+  "rules": {
+    "admission_preauth": {
+      "id": "admission_preauth",
+      "clock_name": "pre-authorisation",
+      "limit_minutes": 60,
+      "starts_from": "hospital.preauth_requested_at",
+      "circular": {
+        "title": "Master Circular on Health Insurance Business, 2024",
+        "issuer": "IRDAI",
+        "chapter": "Chapter I",
+        "paragraph": "15"
+      },
+      "text": "Insurer shall decide on the request for cashless authorization immediately but not more than one hour of receipt of request.",
+      "source_url": null,
+      "source_url_note": "No working deep link on irdai.gov.in has been found yet (its document pages are JS-rendered). Leave this null, and do not cite a mirror (actuariesindia.org, caalley.com) in the video, the README, or the submission, until the official page is found.",
+      "date_checked": "2026-12-25",
+      "breach_consequence": null
+    },
+    "discharge_authorization": {
+      "id": "discharge_authorization",
+      "clock_name": "discharge",
+      "limit_minutes": 180,
+      "starts_from": "insurer.discharge_request_received_at",
+      "circular": {
+        "title": "Master Circular on Health Insurance Business, 2024",
+        "issuer": "IRDAI",
+        "chapter": "Chapter I",
+        "paragraph": "16"
+      },
+      "text": "Insurer shall grant final authorization within three hours of the receipt of discharge authorization request from the hospital. In no case, the policyholder shall be made to wait to be discharged from the Hospital.",
+      "source_url": null,
+      "source_url_note": "No working deep link on irdai.gov.in has been found yet (its document pages are JS-rendered). Leave this null, and do not cite a mirror (actuariesindia.org, caalley.com) in the video, the README, or the submission, until the official page is found.",
+      "date_checked": "2026-12-25",
+      "breach_consequence": "If there is any delay beyond three hours, the additional amount if any charged by the hospital shall be borne by the insurer from shareholder's fund."
+    }
+  },
+  "complaint": {
+    "en": "Subject: Delay beyond the three-hour discharge window -- claim {claim_no}\n\nUnder the Master Circular on Health Insurance Business, 2024 (IRDAI, Chapter I, paragraph 16): \"Insurer shall grant final authorization within three hours of the receipt of discharge authorization request from the hospital... If there is any delay beyond three hours, the additional amount if any charged by the hospital shall be borne by the insurer from shareholder's fund.\"\n\nClaim {claim_no} has exceeded this three-hour window. I am asking the insurer to grant final authorization immediately and to confirm, in writing, that any additional hospital charge arising from this delay will be borne by the insurer from its shareholder's fund, as paragraph 16(b) requires.",
+    "hi": "PENDING: needs a native Hindi speaker's review before use (see CHHUTTI_NOTES.md) -- not machine-translated and shipped without a human checking it first. Task 8/10."
+  }
+}

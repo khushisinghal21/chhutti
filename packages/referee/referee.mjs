@@ -1,10 +1,17 @@
 // Chhutti referee — a pure decision function.
 //
-// decideTurn({ hospital, insurer, now }) decides whose turn it is to act next
-// on a stuck cashless-hospital-discharge claim. It does NO network I/O and
-// makes NO model call: it is a plain, synchronous, deterministic function of
-// its three inputs. Every timestamp is epoch milliseconds, and "now" is the
-// only source of "current time" the function ever consults.
+// decideTurn({ hospital, insurer, now, rules }) decides whose turn it is to
+// act next on a stuck cashless-hospital-discharge claim. It does NO network
+// I/O and makes NO model call: it is a plain, synchronous, deterministic
+// function of its four inputs. Every timestamp is epoch milliseconds, and
+// "now" is the only source of "current time" the function ever consults.
+//
+// `rules` is the India rules file (packages/referee/rules/in.json), parsed
+// by the caller and passed in as plain data — decideTurn loads no file
+// itself. Every caller (the site action, these tests, the evaluation
+// harness) must load and pass the SAME file, so a time limit or a paragraph
+// number is written in exactly one place. A missing or malformed `rules`
+// throws; there is no fallback to a guessed limit (CHHUTTI_SPEC.md v1.4 S3.4).
 //
 // The rules are applied in a fixed order (see RULE_ORDER below the code),
 // stopping at the first one that matches. Schema validation happens before
@@ -36,8 +43,36 @@ const INSURER_FIELDS = Object.freeze([
   'waiting_for',
 ]);
 
-const ONE_HOUR_MS = 60 * 60 * 1000;
-const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
+// ---------------------------------------------------------------------------
+// Rules-file validation — runs BEFORE any rule, same as the hospital/insurer
+// schema checks below. No fallback to a guessed limit (change 14).
+// ---------------------------------------------------------------------------
+
+function isPositiveFiniteNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+function validateRules(rules) {
+  if (!isPlainObject(rules) || !isPlainObject(rules.rules)) {
+    throw new TypeError(
+      'rules must be the parsed contents of packages/referee/rules/in.json (an object with a "rules" object), not: ' +
+        describe(rules)
+    );
+  }
+  for (const id of ['admission_preauth', 'discharge_authorization']) {
+    const entry = rules.rules[id];
+    if (!isPlainObject(entry) || !isPositiveFiniteNumber(entry.limit_minutes)) {
+      throw new TypeError(
+        `rules.rules.${id}.limit_minutes must be a positive number of minutes. ` +
+          'Load packages/referee/rules/in.json and pass it unchanged — decideTurn never guesses a limit.'
+      );
+    }
+  }
+  return {
+    preauthLimitMs: rules.rules.admission_preauth.limit_minutes * 60 * 1000,
+    dischargeLimitMs: rules.rules.discharge_authorization.limit_minutes * 60 * 1000,
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Schema validation — runs BEFORE any rule, and throws on anything that does
@@ -203,8 +238,9 @@ export function buildFallbackUnclear(hospital) {
 // The referee itself.
 // ---------------------------------------------------------------------------
 
-export function decideTurn({ hospital, insurer, now }) {
+export function decideTurn({ hospital, insurer, now, rules }) {
   validateNow(now);
+  const { preauthLimitMs, dischargeLimitMs } = validateRules(rules);
   const h = validateHospital(hospital);
   const i = validateInsurer(insurer);
 
@@ -242,7 +278,7 @@ export function decideTurn({ hospital, insurer, now }) {
     return result({
       stage: baseStage(h),
       turn: 'insurer',
-      clock: buildClock('pre-authorisation', h.preauth_requested_at, ONE_HOUR_MS, now),
+      clock: buildClock('pre-authorisation', h.preauth_requested_at, preauthLimitMs, now),
       because: [
         'The hospital has asked for pre-authorisation for this admission.',
         "The insurer has not yet decided on it, so it is the insurer's turn.",
@@ -311,18 +347,22 @@ export function decideTurn({ hospital, insurer, now }) {
     });
   }
 
-  // Rule 6: insurer is waiting on a document from the hospital.
+  // Rule 6: insurer is waiting on a document from the hospital. We state only
+  // when the three-hour clock began and when it ends — never whether waiting
+  // on a document pauses it, in either direction: the circular does not say,
+  // and neither does Chhutti (CHHUTTI_SPEC.md v1.4 S3.4, "wrong sentence, rule 6").
   if (i.waiting_for === 'hospital_document') {
-    return result({
-      stage: baseStage(h),
-      turn: 'hospital',
-      clock: buildClock('discharge', i.discharge_request_received_at, THREE_HOURS_MS, now),
-      because: [
-        'The insurer is waiting on a document from the hospital.',
-        "It is the hospital's turn to provide it.",
-        'The three-hour discharge clock keeps running while we wait — it does not pause.',
-      ],
-    });
+    const clock = buildClock('discharge', i.discharge_request_received_at, dischargeLimitMs, now);
+    const because = [
+      'The insurer is waiting on a document from the hospital.',
+      "It is the hospital's turn to provide it.",
+    ];
+    if (clock.startedAt !== null) {
+      because.push(
+        `The three-hour discharge clock began when the insurer received the request, at ${new Date(clock.startedAt).toISOString()}, and ends at ${new Date(clock.deadlineAt).toISOString()}.`
+      );
+    }
+    return result({ stage: baseStage(h), turn: 'hospital', clock, because });
   }
 
   // Rule 7: insurer is waiting on a document from the family.
@@ -353,17 +393,18 @@ export function decideTurn({ hospital, insurer, now }) {
     });
   }
 
-  // Rule 9: the insurer has the discharge request and the clock is running.
+  // Rule 9: the insurer has the discharge request. Once the clock has run
+  // out, "respond before it runs out" is simply false — use a different,
+  // breach-aware sentence (CHHUTTI_SPEC.md v1.4 S3.4, "wrong sentence, rule 9").
   if (i.discharge_request_received_at !== null) {
-    return result({
-      stage: baseStage(h),
-      turn: 'insurer',
-      clock: buildClock('discharge', i.discharge_request_received_at, THREE_HOURS_MS, now),
-      because: [
-        "The insurer has received the hospital's discharge request.",
-        "It is the insurer's turn to respond before the three-hour clock runs out.",
-      ],
-    });
+    const clock = buildClock('discharge', i.discharge_request_received_at, dischargeLimitMs, now);
+    const because = ["The insurer has received the hospital's discharge request."];
+    because.push(
+      clock.breached
+        ? "It is the insurer's turn, and the three-hour clock has already run out."
+        : "It is the insurer's turn to respond before the three-hour clock runs out."
+    );
+    return result({ stage: baseStage(h), turn: 'insurer', clock, because });
   }
 
   // Rule 10: anything else.
