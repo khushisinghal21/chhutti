@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shanti Hospital desk</title>
+    <meta name="description" content="Shanti Hospital's own desk: its stage, since when, and what it is waiting for -- never a diagnosis or a patient's name.">
+    <link rel="stylesheet" href="assistant.css">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="page-header">
+      <h1>Shanti Hospital desk</h1>
+      <p class="tagline">This hospital's own side of a cashless discharge &mdash; stage, since when, and what it's waiting for.</p>
+    </header>
+
+    <p class="invented-banner">
+      Shanti Hospital and BharatInsure are invented. No real hospital, insurer or patient
+      is involved. Sample data only.
+    </p>
+
+    <main class="capabilities">
+      <p>This desk is a supporting site for Chhutti, the family's own agent (the Open
+        Agentic Web Challenge submission). It is not itself a neutral platform between
+        the hospital and the insurer &mdash; it speaks only for Shanti Hospital.</p>
+      <dl>
+        <dt>Can answer</dt>
+        <dd>A claim's stage, when pre-authorisation was requested, when the discharge
+          request was sent, when the patient was released, and what the hospital is
+          waiting for. Also whether the final bill is ready and the non-payable amount.</dd>
+        <dt>Cannot answer</dt>
+        <dd>A diagnosis or a patient's name &mdash; refused categorically, as policy, not
+          because the data lacks such a field. Anything about the insurer's own side of
+          the claim. It cannot change hospital records, release a patient, or send
+          anything on anyone's behalf.</dd>
+      </dl>
+    </main>
+
+    <!-- Paste of templates/assistant-section.html, filled in for this desk. -->
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the Shanti Hospital desk</h2>
+      <p>Give a claim number and this desk tells you the hospital's own stage, since
+        when, and what it is waiting for &mdash; it will not discuss a diagnosis or a
+        patient's name.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider
+        you choose in the settings below. This desk has no action that changes anything
+        or sends anything on anyone's behalf.</p>
+      <p id="assistant-status" role="status">Connecting the assistant&hellip; If this
+        message stays, the assistant could not load. You can still read this page.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p>Supporting site for the Chhutti submission to the Open Agentic Web Challenge.
+        Not affiliated with IRDAI, any hospital, or any insurer. The three-hour discharge
+        rule is real &mdash; Master Circular on Health Insurance Business, 2024, Chapter
+        I, paragraph 16.</p>
+    </footer>
+  </body>
+</html>

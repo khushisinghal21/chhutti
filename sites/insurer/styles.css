@@ -1,0 +1,74 @@
+/* BharatInsure desk's own page chrome. assistant.css (copied unchanged from the
+   skill's templates) styles the assistant section itself -- this file only styles the
+   surrounding page, kept deliberately small, mirroring sites/family/styles.css. */
+
+:root {
+  --ink: #15202b;
+  --muted: #5a6978;
+  --bg: #f1f4f8;
+  --panel: #ffffff;
+  --insurer: #1d4e89;
+  --amber: #b8791a;
+  --line: #ccd4dd;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-inline: 16px;
+}
+
+.page-header,
+.page-footer,
+#policy-note,
+.invented-banner {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.page-header {
+  padding-top: 28px;
+}
+
+.page-header h1 {
+  margin: 0 0 4px;
+  color: var(--insurer);
+}
+
+.tagline {
+  margin: 0;
+  color: var(--muted);
+}
+
+.invented-banner {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-block: 18px;
+}
+
+#policy-note {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  color: var(--muted);
+  margin-block: 18px;
+}
+
+#policy-note a {
+  color: var(--insurer);
+}
+
+.page-footer {
+  color: var(--muted);
+  font-size: 12.5px;
+  padding-block: 24px 36px;
+}

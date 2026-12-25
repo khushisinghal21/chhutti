@@ -1,0 +1,78 @@
+{
+  "brand": "BharatInsure desk",
+  "networks": [
+    {
+      "name": "insurer_desk",
+      "front_man": "insurer_desk",
+      "hocon": "./insurer_desk.network.json",
+      "description": "BharatInsure's own desk: answers a claim's stage, since when, and what BharatInsure is waiting for -- never a diagnosis or a patient's name.",
+      "tags": [
+        "agentified-website",
+        "healthcare",
+        "india",
+        "insurer-desk"
+      ],
+      "sample_queries": [
+        "What stage is claim CH-1030 at, and since when?",
+        "What is BharatInsure waiting for on claim CH-1040?",
+        "What does co-payment mean?",
+        "What is the diagnosis for claim CH-1001?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "BharatInsure desk calls no other agent site; it only reports its own side of a claim to whichever site's visitor asks."
+  },
+  "agent_mcp": {
+    "protocol": "insurer-desk-agent-mcp/v1",
+    "network": "insurer_desk",
+    "front_man": "insurer_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d4e89"
+  },
+  "linking": {
+    "protocol": "insurer-desk-link/v1",
+    "exports": [
+      {
+        "network": "insurer_desk",
+        "front_man": "insurer_desk",
+        "aliases": [
+          "insurer_desk"
+        ],
+        "url": "insurer_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_status",
+      "policy_terms"
+    ]
+  }
+}

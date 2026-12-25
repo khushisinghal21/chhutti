@@ -1,0 +1,371 @@
+// Chhutti referee — a pure decision function.
+//
+// decideTurn({ hospital, insurer, now }) decides whose turn it is to act next
+// on a stuck cashless-hospital-discharge claim. It does NO network I/O and
+// makes NO model call: it is a plain, synchronous, deterministic function of
+// its three inputs. Every timestamp is epoch milliseconds, and "now" is the
+// only source of "current time" the function ever consults.
+//
+// The rules are applied in a fixed order (see RULE_ORDER below the code),
+// stopping at the first one that matches. Schema validation happens before
+// any rule is evaluated: a hospital/insurer value that is not shaped exactly
+// like the fixed schemas below (or the { silent: true } marker) is rejected
+// by throwing — it is never coerced or guessed at.
+
+const WAITING_FOR_VALUES = Object.freeze([
+  'hospital_document',
+  'insurer_response',
+  'family_document',
+  null,
+]);
+
+const HOSPITAL_FIELDS = Object.freeze([
+  'claim_no',
+  'stage',
+  'preauth_requested_at',
+  'discharge_request_sent_at',
+  'released_at',
+  'waiting_for',
+]);
+
+const INSURER_FIELDS = Object.freeze([
+  'claim_no',
+  'preauth_decided_at',
+  'discharge_request_received_at',
+  'discharge_authorized_at',
+  'waiting_for',
+]);
+
+const ONE_HOUR_MS = 60 * 60 * 1000;
+const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
+
+// ---------------------------------------------------------------------------
+// Schema validation — runs BEFORE any rule, and throws on anything that does
+// not conform. A malformed reply is never coerced into a guess.
+// ---------------------------------------------------------------------------
+
+function isPlainObject(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isEpochMsOrNull(value) {
+  return value === null || (typeof value === 'number' && Number.isFinite(value));
+}
+
+function isSilentMarker(value) {
+  return isPlainObject(value) && Object.keys(value).length === 1 && value.silent === true;
+}
+
+function assertExactSchema(label, value, fields) {
+  if (!isPlainObject(value)) {
+    throw new TypeError(
+      `${label} must be a plain object matching the ${label} schema, or { silent: true }. Got: ${describe(value)}.`
+    );
+  }
+  for (const field of fields) {
+    if (!(field in value)) {
+      throw new TypeError(`${label} is missing required field "${field}".`);
+    }
+  }
+  for (const key of Object.keys(value)) {
+    if (!fields.includes(key)) {
+      throw new TypeError(`${label} has an unexpected field "${key}" that is outside its schema.`);
+    }
+  }
+}
+
+function describe(value) {
+  if (value === null) return 'null';
+  if (Array.isArray(value)) return 'an array';
+  return typeof value;
+}
+
+function assertWaitingFor(label, value) {
+  if (!WAITING_FOR_VALUES.includes(value)) {
+    throw new TypeError(
+      `${label}.waiting_for must be one of "hospital_document", "insurer_response", "family_document" or null. Got: ${JSON.stringify(value)}.`
+    );
+  }
+}
+
+function assertClaimNo(label, value) {
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new TypeError(`${label}.claim_no must be a non-empty string.`);
+  }
+}
+
+function assertTimestampFields(label, value, fields) {
+  for (const field of fields) {
+    if (!isEpochMsOrNull(value[field])) {
+      throw new TypeError(`${label}.${field} must be an epoch-millisecond number or null.`);
+    }
+  }
+}
+
+/** Validates+normalizes the hospital side. Throws on anything malformed. */
+function validateHospital(hospital) {
+  if (isSilentMarker(hospital)) return { silent: true };
+  assertExactSchema('hospital', hospital, HOSPITAL_FIELDS);
+  assertClaimNo('hospital', hospital.claim_no);
+  if (typeof hospital.stage !== 'string' || hospital.stage.length === 0) {
+    throw new TypeError('hospital.stage must be a non-empty string.');
+  }
+  assertTimestampFields('hospital', hospital, [
+    'preauth_requested_at',
+    'discharge_request_sent_at',
+    'released_at',
+  ]);
+  assertWaitingFor('hospital', hospital.waiting_for);
+  return { ...hospital, silent: false };
+}
+
+/** Validates+normalizes the insurer side. Throws on anything malformed. */
+function validateInsurer(insurer) {
+  if (isSilentMarker(insurer)) return { silent: true };
+  assertExactSchema('insurer', insurer, INSURER_FIELDS);
+  assertClaimNo('insurer', insurer.claim_no);
+  assertTimestampFields('insurer', insurer, [
+    'preauth_decided_at',
+    'discharge_request_received_at',
+    'discharge_authorized_at',
+  ]);
+  assertWaitingFor('insurer', insurer.waiting_for);
+  return { ...insurer, silent: false };
+}
+
+function validateNow(now) {
+  if (typeof now !== 'number' || !Number.isFinite(now)) {
+    throw new TypeError('now must be an epoch-millisecond number.');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Small shared builders, so every rule returns the same shape.
+// ---------------------------------------------------------------------------
+
+function buildClock(name, startedAt, durationMs, now) {
+  if (startedAt === null) {
+    return { name, startedAt: null, deadlineAt: null, msLeft: null, breached: false };
+  }
+  const deadlineAt = startedAt + durationMs;
+  return { name, startedAt, deadlineAt, msLeft: deadlineAt - now, breached: now > deadlineAt };
+}
+
+function result({ stage, turn, clock, disagreement, because, missing, askWhom }) {
+  return {
+    stage: stage ?? null,
+    turn,
+    clock: clock ?? null,
+    disagreement: disagreement ?? [],
+    because,
+    missing: missing ?? null,
+    askWhom: askWhom ?? null,
+  };
+}
+
+/** The stage the referee reports, pass-through from the hospital's own
+ * report unless a rule overrides it (only rule 3 does, to 'cleared'). */
+function baseStage(hospital) {
+  return hospital.silent ? null : hospital.stage;
+}
+
+// ---------------------------------------------------------------------------
+// Rule 10's fallback. It is exported, deliberately, for direct testing: with
+// the schema's fields as given, rules 5, 8 and 9 between them already cover
+// every possible combination of
+// {hospital.discharge_request_sent_at, insurer.discharge_request_received_at}
+// being set/null (exactly-one, both-null, both-set are the only three cases
+// for two independent nullable fields), so no schema-valid input can ever
+// fall all the way through rules 1-9 to reach this branch via decideTurn.
+// It stays in the code as the chain's required defensive default — the same
+// function decideTurn's own fallback calls — and is exported so that
+// contract (turn 'unclear', with a missing fact and who to ask) can still be
+// exercised directly by a test, since no live input can exercise it through
+// decideTurn itself.
+// ---------------------------------------------------------------------------
+
+export function buildFallbackUnclear(hospital) {
+  return result({
+    stage: baseStage(hospital),
+    turn: 'unclear',
+    clock: null,
+    disagreement: [],
+    because: [
+      "None of the referee's rules matched this claim's current facts.",
+      'This claim needs a human to look at it by hand.',
+    ],
+    missing: 'A rule that covers this exact combination of facts.',
+    askWhom: 'Ask the Chhutti team to extend the referee rules.',
+  });
+}
+
+// ---------------------------------------------------------------------------
+// The referee itself.
+// ---------------------------------------------------------------------------
+
+export function decideTurn({ hospital, insurer, now }) {
+  validateNow(now);
+  const h = validateHospital(hospital);
+  const i = validateInsurer(insurer);
+
+  // Rule 1: a silent desk.
+  if (h.silent || i.silent) {
+    const silentSides = [];
+    if (h.silent) silentSides.push('hospital');
+    if (i.silent) silentSides.push('insurer');
+    const both = silentSides.length === 2;
+    const side = silentSides[0];
+    return result({
+      stage: h.silent ? null : h.stage,
+      turn: 'unclear',
+      clock: null,
+      because: both
+        ? [
+            'Neither the hospital desk nor the insurer desk has answered about this claim.',
+            "We can't say whose turn it is until one of them responds.",
+          ]
+        : [
+            `The ${side} desk has not answered about this claim.`,
+            `We can't say whose turn it is until the ${side} desk responds.`,
+          ],
+      missing: both
+        ? 'Which desk — hospital or insurer — will respond first.'
+        : `A response from the ${side} desk.`,
+      askWhom: both
+        ? 'Ask both the hospital and the insurer for an update on this claim.'
+        : `Ask the ${side} desk for an update on this claim.`,
+    });
+  }
+
+  // Rule 2: pre-authorisation is still pending while the hospital is at admission.
+  if (h.stage === 'admission' && i.preauth_decided_at === null) {
+    return result({
+      stage: baseStage(h),
+      turn: 'insurer',
+      clock: buildClock('pre-authorisation', h.preauth_requested_at, ONE_HOUR_MS, now),
+      because: [
+        'The hospital has asked for pre-authorisation for this admission.',
+        "The insurer has not yet decided on it, so it is the insurer's turn.",
+      ],
+    });
+  }
+
+  // Rule 3: discharge authorised and the patient has been released — done.
+  if (i.discharge_authorized_at !== null && h.released_at !== null) {
+    return result({
+      stage: 'cleared',
+      turn: 'nobody',
+      clock: null,
+      because: [
+        'The insurer has authorised the discharge.',
+        'The hospital has released the patient.',
+        'This claim is fully cleared — nobody needs to act.',
+      ],
+    });
+  }
+
+  // Rule 4: discharge authorised, patient not released yet.
+  if (i.discharge_authorized_at !== null && h.released_at === null) {
+    return result({
+      stage: baseStage(h),
+      turn: 'hospital',
+      clock: null,
+      because: [
+        'The insurer has authorised the discharge.',
+        "The hospital has not released the patient yet, so it is the hospital's turn to do that.",
+      ],
+    });
+  }
+
+  // Rule 5: the two sides disagree about whether the discharge request was
+  // sent/received (exactly one of the two fields is set). Both set is NOT a
+  // conflict — that falls through to rule 9.
+  const sentSet = h.discharge_request_sent_at !== null;
+  const receivedSet = i.discharge_request_received_at !== null;
+  if (sentSet !== receivedSet) {
+    const because = sentSet
+      ? [
+          'The hospital says it sent the discharge request.',
+          'The insurer says it has not received that request.',
+          "We can't say whose turn it is until this is sorted out.",
+        ]
+      : [
+          'The insurer says it received a discharge request.',
+          'The hospital says it has not sent one yet.',
+          "We can't say whose turn it is until this is sorted out.",
+        ];
+    const missing = sentSet
+      ? "Whether the insurer actually received the discharge request the hospital says it sent."
+      : "Whether the hospital actually sent the discharge request the insurer says it received.";
+    const askWhom = sentSet
+      ? "Ask the insurer to check for the hospital's discharge request."
+      : 'Ask the hospital to confirm whether it sent the discharge request.';
+    return result({
+      stage: baseStage(h),
+      turn: 'unclear',
+      clock: null,
+      disagreement: ['hospital.discharge_request_sent_at', 'insurer.discharge_request_received_at'],
+      because,
+      missing,
+      askWhom,
+    });
+  }
+
+  // Rule 6: insurer is waiting on a document from the hospital.
+  if (i.waiting_for === 'hospital_document') {
+    return result({
+      stage: baseStage(h),
+      turn: 'hospital',
+      clock: buildClock('discharge', i.discharge_request_received_at, THREE_HOURS_MS, now),
+      because: [
+        'The insurer is waiting on a document from the hospital.',
+        "It is the hospital's turn to provide it.",
+        'The three-hour discharge clock keeps running while we wait — it does not pause.',
+      ],
+    });
+  }
+
+  // Rule 7: insurer is waiting on a document from the family.
+  if (i.waiting_for === 'family_document') {
+    return result({
+      stage: baseStage(h),
+      turn: 'family',
+      clock: null,
+      because: [
+        'The insurer is waiting on a document from the family.',
+        "It is the family's turn to provide it.",
+      ],
+    });
+  }
+
+  // Rule 8: neither side has even started the discharge conversation.
+  if (!sentSet && !receivedSet) {
+    return result({
+      stage: baseStage(h),
+      turn: 'hospital',
+      clock: { name: 'discharge', startedAt: null, deadlineAt: null, msLeft: null, breached: false },
+      because: [
+        'The hospital has not sent a discharge request yet.',
+        'The insurer has not received anything either.',
+        "It is the hospital's turn to send the discharge request.",
+        'The three-hour clock has not started yet.',
+      ],
+    });
+  }
+
+  // Rule 9: the insurer has the discharge request and the clock is running.
+  if (i.discharge_request_received_at !== null) {
+    return result({
+      stage: baseStage(h),
+      turn: 'insurer',
+      clock: buildClock('discharge', i.discharge_request_received_at, THREE_HOURS_MS, now),
+      because: [
+        "The insurer has received the hospital's discharge request.",
+        "It is the insurer's turn to respond before the three-hour clock runs out.",
+      ],
+    });
+  }
+
+  // Rule 10: anything else.
+  return buildFallbackUnclear(h);
+}

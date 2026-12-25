@@ -1,0 +1,86 @@
+/* Shanti Hospital desk's own page chrome. assistant.css (copied unchanged from the
+   skill's templates) styles the assistant section itself -- this file only styles the
+   surrounding page. This is a supporting desk site, not the hackathon submission
+   itself (CHHUTTI_SPEC.md S3.2), so it stays deliberately simple. */
+
+:root {
+  --ink: #16231d;
+  --muted: #5b6b61;
+  --bg: #f1f5f6;
+  --panel: #ffffff;
+  --hospital: #0b6e99;
+  --amber: #b8791a;
+  --line: #c9d2c7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-inline: 16px;
+}
+
+.page-header,
+.page-footer,
+.capabilities,
+.invented-banner {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.page-header {
+  padding-top: 28px;
+}
+
+.page-header h1 {
+  margin: 0 0 4px;
+  color: var(--hospital);
+}
+
+.tagline {
+  margin: 0;
+  color: var(--muted);
+}
+
+.invented-banner {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-block: 18px;
+}
+
+.capabilities {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  color: var(--muted);
+  margin-block: 18px;
+}
+
+.capabilities dl {
+  display: grid;
+  grid-template-columns: fit-content(40%) 1fr;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+}
+
+.capabilities dt { font-weight: 600; color: var(--ink); }
+.capabilities dd { margin: 0; }
+
+.page-footer {
+  color: var(--muted);
+  font-size: 12.5px;
+  padding-block: 24px 36px;
+}
+
+@media (max-width: 760px) {
+  .capabilities dl { grid-template-columns: 1fr; gap: 0; }
+  .capabilities dd { margin-bottom: 8px; }
+}

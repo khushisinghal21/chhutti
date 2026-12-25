@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BharatInsure desk</title>
+    <meta name="description" content="BharatInsure's own desk: answers a claim's stage, since when, and what BharatInsure is waiting for -- never a diagnosis or a patient's name.">
+    <link rel="stylesheet" href="assistant.css">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="page-header">
+      <h1>BharatInsure desk</h1>
+      <p class="tagline">BharatInsure's own side of a claim &mdash; stage, since when, and what we're waiting for. Never a diagnosis, never a patient's name.</p>
+    </header>
+
+    <p class="invented-banner">
+      Shanti Hospital and BharatInsure are invented. No real hospital, insurer or patient
+      is involved. Sample data only.
+    </p>
+
+    <main id="policy-note">
+      <p>This desk answers from BharatInsure's own records only: a claim's stage, the
+        timestamp that stage started, and what BharatInsure is waiting on, if anything.
+        It does not hold, and will not discuss, a diagnosis or a patient's name &mdash;
+        by policy, for every claim. For the full picture across both the hospital and
+        BharatInsure, ask <a href="https://chhutti.vercel.app">Chhutti</a>, the family's
+        own agent.</p>
+    </main>
+
+    <!-- Paste of templates/assistant-section.html, filled in for BharatInsure desk. -->
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask BharatInsure desk</h2>
+      <p>Give a claim number and this desk tells you the stage it is in, since when, and
+        what BharatInsure is waiting for &mdash; or ask what a policy term means. It will
+        not discuss a diagnosis or a patient's name, for any claim.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider
+        you choose in the settings below. This desk has no action that books, orders or
+        changes a claim &mdash; it only reads BharatInsure's own records.</p>
+      <p id="assistant-status" role="status">Connecting the assistant&hellip; If this
+        message stays, the assistant could not load. You can still read this page.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p>Built for the Open Agentic Web Challenge, as one of the two desks Chhutti asks
+        on a family's behalf. Not affiliated with IRDAI, any hospital, or any insurer.</p>
+    </footer>
+  </body>
+</html>

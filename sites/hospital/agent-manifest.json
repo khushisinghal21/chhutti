@@ -1,0 +1,77 @@
+{
+  "brand": "Shanti Hospital desk",
+  "networks": [
+    {
+      "name": "hospital_desk",
+      "front_man": "hospital_desk",
+      "hocon": "./hospital_desk.network.json",
+      "description": "Shanti Hospital's own desk: its stage, since when, and what it is waiting for -- never a diagnosis or a patient's name.",
+      "tags": [
+        "agentified-website",
+        "healthcare",
+        "india"
+      ],
+      "sample_queries": [
+        "What stage is claim CH-1023 at?",
+        "Since when has claim CH-1040 been waiting?",
+        "What is the hospital waiting for on claim CH-1045?",
+        "What's wrong with the patient on claim CH-1009?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This desk calls no partner sites: it answers only Shanti Hospital's own side of a claim."
+  },
+  "agent_mcp": {
+    "protocol": "hospital-desk-agent-mcp/v1",
+    "network": "hospital_desk",
+    "front_man": "hospital_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0B6E99"
+  },
+  "linking": {
+    "protocol": "hospital-desk-link/v1",
+    "exports": [
+      {
+        "network": "hospital_desk",
+        "front_man": "hospital_desk",
+        "aliases": [
+          "hospital_desk"
+        ],
+        "url": "hospital_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_status",
+      "billing_status"
+    ]
+  }
+}

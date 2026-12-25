@@ -1,0 +1,7 @@
+{
+  "protocol": "hospital-desk-agent-mcp/v1",
+  "network": "hospital_desk",
+  "front_man": "hospital_desk",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

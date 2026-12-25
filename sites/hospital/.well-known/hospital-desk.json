@@ -1,0 +1,17 @@
+{
+  "protocol": "hospital-desk-link/v1",
+  "exports": [
+    {
+      "network": "hospital_desk",
+      "front_man": "hospital_desk",
+      "aliases": [
+        "hospital_desk"
+      ],
+      "url": "hospital_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
