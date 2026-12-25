@@ -230,13 +230,13 @@
   <div class="eyebrow">Open Agentic Web Challenge &middot; Architecture</div>
   <h1>How Chhutti decides whose turn it is</h1>
   <p class="dek">One submitted site, two supporting desks. <b>The model reads the question and phrases the answer. A pure function, wired to a typed bridge on each desk, decides whose turn it is &mdash; the model never sees a timestamp.</b></p>
-  <div class="version">v1.2 &middot; bridge is an iframe, not an endpoint &middot; rule order corrected again</div>
+  <div class="version">v1.3 v1.2 &middot; bridge is an iframe, not an endpoint &middot; rule order corrected againmiddot; bridge-actions.js (hand-written) + action-bridge.html (auto-built)</div>
 
   <div class="banner"><b>Sample data only.</b> Shanti Hospital and BharatInsure are invented. No real hospital, insurer or patient is involved &mdash; and no diagnosis or patient name exists in any published file, anywhere.</div>
 
   <figure>
     <div class="diagram-scroll">
-      <svg viewBox="0 0 1200 1020" role="img" aria-label="Chhutti architecture: a visitor's browser loads the family site's chhutti agent, which calls the referee with only a claim number. The referee asks the visitor to confirm contacting both desks in one consent step it built itself, then, running as plain code, connects to each desk's bridge.html through a hidden iframe using the runtime's ActionBridgeClient, reads a fixed named schema of timestamps back over postMessage, decides whose turn it is, and renders the timeline. A separate, de-emphasised text-only channel lets chhutti ask a desk's own agent a free-text question, such as the diagnosis-refusal demo, and that channel never carries a timestamp. Every agent's model request goes through one shared router to the family site's own proxy, which alone holds the provider key.">
+      <svg viewBox="0 0 1200 1020" role="img" aria-label="Chhutti architecture: a visitor's browser loads the family site's chhutti agent, which calls the referee with only a claim number. The referee asks the visitor to confirm contacting both desks in one consent step it built itself, then, running as plain code, connects to each desk's auto-generated action-bridge.html through a hidden iframe using the runtime's ActionBridgeClient, reads a fixed named schema of timestamps back over postMessage, decides whose turn it is, and renders the timeline. A separate, de-emphasised text-only channel lets chhutti ask a desk's own agent a free-text question, such as the diagnosis-refusal demo, and that channel never carries a timestamp. Every agent's model request goes through one shared router to the family site's own proxy, which alone holds the provider key.">
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
@@ -370,7 +370,7 @@
         <path class="flow-bridge" d="M830,378 L560,790" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
         <use href="#lock" class="lock" transform="translate(678,610)"/>
         <text class="t-amber w600 mono" x="565" y="595" font-size="9" text-anchor="start">ActionBridgeClient:</text>
-        <text class="t-amber w600 mono" x="565" y="606" font-size="9" text-anchor="start">connect &rarr; read_status &rarr; dispose</text>
+        <text class="t-amber w600 mono" x="565" y="606" font-size="9" text-anchor="start">action-bridge.html (auto-built)</text>
         <text class="t-muted" x="565" y="617" font-size="8.5" text-anchor="start">hidden iframe, postMessage &mdash; no server</text>
 
         <!-- insurer origin -> insurer_desk node: loads the CONVERSATIONAL agent only -->
@@ -381,7 +381,7 @@
         <path class="flow-bridge" d="M920,378 L940,790" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
         <use href="#lock" class="lock" transform="translate(931,610)"/>
         <text class="t-amber w600 mono" x="760" y="595" font-size="9" text-anchor="start">ActionBridgeClient:</text>
-        <text class="t-amber w600 mono" x="760" y="606" font-size="9" text-anchor="start">connect &rarr; read_status &rarr; dispose</text>
+        <text class="t-amber w600 mono" x="760" y="606" font-size="9" text-anchor="start">action-bridge.html (auto-built)</text>
 
         <!-- ===================== origins row ===================== -->
         <g class="n-origin-family">
@@ -407,7 +407,7 @@
           <text class="t-muted" x="440" y="765" font-size="9">(invented &mdash; no diagnosis, no name)</text>
           <g class="n-bridge">
             <rect x="436" y="783" width="298" height="68" rx="8"/>
-            <text class="t-amber w600 mono" x="460" y="799" font-size="10">bridge.html &middot; static, no server</text>
+            <text class="t-amber w600 mono" x="460" y="799" font-size="10">bridge-actions.js &middot; auto-builds action-bridge.html</text>
             <text class="t-muted mono" x="460" y="813" font-size="9">read_status(claim_no) &rarr; fixed schema</text>
             <text class="t-muted mono" x="460" y="826" font-size="9">(claim_no, stage, timestamps&hellip;)</text>
             <text class="t-amber mono" x="460" y="840" font-size="8.5">answers chhutti.vercel.app only</text>
@@ -423,7 +423,7 @@
           <text class="t-muted" x="820" y="765" font-size="9">(invented &mdash; no diagnosis, no name)</text>
           <g class="n-bridge">
             <rect x="816" y="783" width="298" height="68" rx="8"/>
-            <text class="t-amber w600 mono" x="840" y="799" font-size="10">bridge.html &middot; static, no server</text>
+            <text class="t-amber w600 mono" x="840" y="799" font-size="10">bridge-actions.js &middot; auto-builds action-bridge.html</text>
             <text class="t-muted mono" x="840" y="813" font-size="9">read_status(claim_no) &rarr; fixed schema</text>
             <text class="t-muted mono" x="840" y="826" font-size="9">(claim_no, timestamps&hellip;)</text>
             <text class="t-amber mono" x="840" y="840" font-size="8.5">answers chhutti.vercel.app only</text>
@@ -442,7 +442,7 @@
         </g>
       </svg>
     </div>
-    <figcaption>The model (<b>chhutti</b>, <b>hospital_desk</b>, <b>insurer_desk</b>) only ever reads a question and phrases an answer, or has a free-text side conversation. The <b>referee</b> is plain code &mdash; it asks the visitor once, by name, before it connects to either desk, then calls each desk's <b>bridge.html</b> through a hidden iframe (the runtime's own <code>ActionBridgeClient</code>, not a server it had to build). Each desk's own front agent gets the same <code>read_status</code> handler locally, so it can answer a status question itself. Scroll sideways on narrow screens; the diagram is drawn at a fixed width so its labels stay legible.</figcaption>
+    <figcaption>The model (<b>chhutti</b>, <b>hospital_desk</b>, <b>insurer_desk</b>) only ever reads a question and phrases an answer, or has a free-text side conversation. The <b>referee</b> is plain code &mdash; it asks the visitor once, by name, before it connects to either desk, then calls each desk's auto-generated <b>action-bridge.html</b> through a hidden iframe (the runtime's own <code>ActionBridgeClient</code>, not a server it had to build). Each desk's own front agent gets the same <code>read_status</code> handler locally, so it can answer a status question itself. Scroll sideways on narrow screens; the diagram is drawn at a fixed width so its labels stay legible.</figcaption>
   </figure>
 
   <div class="legend">
@@ -466,7 +466,7 @@
         <tr><td>Origin &rarr; browser, loading each desk's conversational agent</td><td class="code">M2 / N2</td><td>Manifest and network files are readable cross-origin with <span class="mono">Access-Control-Allow-Origin: *</span></td></tr>
         <tr><td>Browser asks before either desk's text-only agent loads</td><td class="code">P5</td><td>The runtime names the external origin and purpose before contact</td></tr>
         <tr><td>Chhutti's own consent prompt, before either bridge connects</td><td class="code">hand-built &mdash; no check code</td><td>The runtime's card doesn't cover a site action calling <span class="mono">ActionBridgeClient</span> directly, so Chhutti guarantees it itself: names both, a &ldquo;No&rdquo; stops both</td></tr>
-        <tr><td>Referee &rarr; each desk's <span class="mono">bridge.html</span> (amber, via iframe)</td><td class="code">checked by <span class="mono">check_partner.mjs</span></td><td>A fixed, named schema per desk limits the <i>answer</i>; the case file itself was always public either way</td></tr>
+        <tr><td>Referee &rarr; each desk's <span class="mono">bridge-actions.js</span> (amber, via iframe)</td><td class="code">checked by <span class="mono">check_partner.mjs</span></td><td>A fixed, named schema per desk limits the <i>answer</i>; the case file itself was always public either way</td></tr>
         <tr><td>Referee as a registered site action</td><td class="code">N10 / P3</td><td>The network has a grounded capability the model actually calls, not just lists</td></tr>
         <tr><td>Shared router &rarr; family origin's <span class="mono">/api/llm</span></td><td class="code">M4 / F1 / P6</td><td>The key lives in one server-side path, built Day 2, and never in a published file</td></tr>
         <tr><td>No send action exists anywhere</td><td class="code">P4 &rarr; INFO</td><td>Nothing the visitor triggers is ever sent on their behalf; the complaint is copied, not sent</td></tr>

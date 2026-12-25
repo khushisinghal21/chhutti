@@ -1,8 +1,8 @@
 # Chhutti — spec and architecture
 
-**Version 1.2 · 25 December 2026 · for the Open Agentic Web Challenge (Cognizant AI Lab), due 11 January 2027, 21:30 IST (8:00 am Pacific)**
+**Version 1.3 · 25 December 2026 · for the Open Agentic Web Challenge (Cognizant AI Lab), due 11 January 2027, 21:30 IST (8:00 am Pacific)**
 
-> Changes are listed at the bottom under **Changelog**. v1.2 corrects the bridge *transport* (it's an iframe, not an HTTP endpoint) and the referee's rule order a second time; v1.1 corrected the first rule order and removed `sly_data`.
+> Changes are listed at the bottom under **Changelog**. v1.3 adds §3.8, aligning the build to five named judges' stated focus. v1.2 corrects the bridge *transport* (it's an iframe, not an HTTP endpoint) and the referee's rule order a second time; v1.1 corrected the first rule order and removed `sly_data`.
 
 Chhutti tells a patient's family in India who is holding up a cashless hospital discharge, and why. It is one submitted site — the family site — backed by two companion desk sites, and it answers the question by calling each desk's own typed status check directly, as plain code, and comparing the two clocks.
 
@@ -55,7 +55,7 @@ An LLM understands the family's question in Hindi or English and turns a verdict
 Two channels, each suited to what it carries:
 
 - **The conversational channel** (agent-to-agent peer linking, per `skills/agentify-website/references/linking.md`: text in, text out, no structured private context) — used only for genuinely conversational things: a general question put to a desk, or the diagnosis-refusal demo. Never used for the turn decision.
-- **The bridge channel** — used only by the referee, to fetch each desk's status directly. **This is not an HTTP endpoint.** It is the challenge repo's own cross-site action-bridge mechanism: each desk publishes a small **bridge page** that the caller's runtime loads into a **hidden iframe**, and the two sides talk over `postMessage`, through `ActionBridgeClient` in `runtime/action-transport.js` (already part of the copied reference runtime — nothing new to build there). `connect()`, then `request("execute", {name, args, requestId})`, then `dispose()`. `conformance/check_partner.mjs` checks exactly this — "the action bridge loads."
+- **The bridge channel** — used only by the referee, to fetch each desk's status directly. **This is not an HTTP endpoint.** It is the challenge repo's own cross-site action-bridge mechanism: each desk publishes `bridge/bridge-actions.js` (a JS module the site author writes, exporting `registerActions`) declaring a `read_status` action with `effect:"read"`, `availability:"bridge"` and `callerOrigins`. The build (`build_network.mjs`) auto-generates `bridge/action-bridge.html` and `bridge/agent-manifest.json` from that — two files that are never hand-edited. `ActionBridgeClient`, already written in the copied `runtime/action-transport.js`, loads `action-bridge.html` into a hidden iframe and talks to it over `postMessage`. `connect()`, then `request("execute", {name, args, requestId})`, then `dispose()`. `conformance/check_partner.mjs` checks exactly this — "the action bridge loads."
 
 ### 3.2 Three origins
 
@@ -67,7 +67,7 @@ Three separate Vercel projects. **Only the family site is submitted to the hacka
 | Hospital desk | `shanti-hospital-desk.vercel.app` | `/agents/hospital_desk` | `hospital_desk` | No — supporting site |
 | Insurer desk | `bharat-insure-desk.vercel.app` | `/agents/insurer_desk` | `insurer_desk` | No — supporting site |
 
-Each desk's agent knows **only its own side**. Its bridge page answers `read_status(claim_no)` only for callers it recognizes in `callerOrigins: ["https://chhutti.vercel.app"]` — checked as `event.origin` inside the bridge page's own `postMessage` handler, client-side, not as a server CORS header, since there is no server here to send one.
+Each desk's agent knows **only its own side**. Its `read_status` action definition (in `bridge/bridge-actions.js`) answers only for `callerOrigins: ["https://chhutti.vercel.app"]` — a field the auto-generated `bridge/action-bridge.html` checks against `event.origin` at runtime, client-side, not a server CORS header, since there is no server here to send one.
 
 **What the bridge does *not* do:** it does not hide `hospital-cases.json` or `insurer-cases.json`. Those stay public files, fetchable by anyone, exactly like the manifest (§2). `callerOrigins` limits who gets a convenient typed *answer* through the bridge call; it is not, and must never be described as, a way to keep the underlying data private. The data is already safe to publish only because it never contains a diagnosis or a name (§2) — the bridge adds convenience and a consistent shape, not confidentiality.
 
@@ -83,15 +83,15 @@ Each desk's agent knows **only its own side**. Its bridge page answers `read_sta
 
 Both `website_compute_turn`, `website_draft_complaint` **and** `website_glossary` are registered in `actions.agentTools` as strings — all three, not just the first two (v1.1 left `website_glossary` undeclared and `explainer` unreferenced, so it could never run).
 
-**Hospital desk — `hospital_desk`** (2 agents + 1 bridge page)
+**Hospital desk — `hospital_desk`** (2 agents + 1 bridge module)
 
 | Component | Job |
 | --- | --- |
-| `hospital_desk` *(front agent)* | Conversational side: answers general questions about the stage, using its **own** `website_read_status` tool (same handler the bridge page exposes cross-site — see below), and refuses, on principle, any question about a diagnosis or a patient's name. |
+| `hospital_desk` *(front agent)* | Conversational side: answers general questions about the stage, using its **own** `website_read_status` tool (the same `read_status` handler the bridge module exposes cross-site — see below), and refuses, on principle, any question about a diagnosis or a patient's name. |
 | `hospital_billing` | Whether the final bill is ready, and the non-payable amount. |
-| `bridge.html` (published, static) | A small page, loaded into a hidden iframe by a caller's `ActionBridgeClient`. Registers exactly one action, `read_status(claim_no)`, answering only `https://chhutti.vercel.app`. Reads `hospital-cases.json` the same way the conversational agent's `website_read_status` does — one handler, used two ways. |
+| `bridge/bridge-actions.js` (hand-written) | Exports `registerActions`, registering exactly one action: `read_status(claim_no)`, with `effect:"read"`, `availability:"bridge"`, `callerOrigins: ["https://chhutti.vercel.app"]`, and an `outputSchema` matching the hospital schema below — so a malformed reply fails the runtime's own `validateData` before it ever leaves this origin. `build_network.mjs` auto-generates `bridge/action-bridge.html` and `bridge/agent-manifest.json` from this; neither is hand-edited. |
 
-**One handler, registered twice:** `read_status(claim_no)` is written once. It is registered (a) as `website_read_status` in `hospital_desk`'s own `actions.agentTools`, so the front agent can actually answer a status question — v1.1's desk agents had no tool to answer from, which this fixes — and (b) exposed by `bridge.html` for the family site's referee to call cross-site. Same code, two callers.
+**One handler, registered twice:** `read_status(claim_no)` is written once, in `bridge/bridge-actions.js`. It is registered (a) as `website_read_status` in `hospital_desk`'s own `actions.agentTools` and its front agent's `tools`, so the front agent can actually answer a status question — v1.1's desk agents had no tool to answer from, which this fixes — and (b) for cross-site use through `action-bridge.html`, which the family site's own code reaches directly with `ActionBridgeClient` (§3.5). Same code, two callers.
 
 **Hospital status schema — fixed, not generic.** `decideTurn` needs named timestamps, so a generic `{stage, since, waiting_for}` triple (v1.1's shape) cannot connect to it. Each desk has its own fixed response schema:
 
@@ -103,7 +103,7 @@ waiting_for ∈ { "hospital_document", "insurer_response", "family_document", nu
 
 Both `read_status` handlers validate their own reply against this schema before returning it, and the referee validates again on receipt (Task 3's `test_malformed_bridge_reply_is_rejected`) — reject, never coerce.
 
-**Insurer desk — `insurer_desk`** (2 agents + 1 bridge page), the mirror image, over `insurer-cases.json`, with its own `bridge.html` and the insurer schema above.
+**Insurer desk — `insurer_desk`** (2 agents + 1 bridge module), the mirror image, over `insurer-cases.json`, with its own `bridge/bridge-actions.js` and the insurer schema above.
 
 ### 3.4 The referee
 
@@ -116,15 +116,26 @@ decideTurn({ hospital, insurer, now }) -> {
   turn,      // 'hospital' | 'insurer' | 'family' | 'nobody' | 'unclear'
   clock: { name, startedAt | null, deadlineAt | null, msLeft | null, breached },
   disagreement: [],   // fields where the two sides' answers conflict
-  because: []         // ordered list of the facts that produced `turn`
+  because: [],        // ordered list of the facts that produced `turn`
+  missing: null,       // set only when turn is 'unclear' (§3.8, point 3): the one
+                        // fact that would resolve it, e.g. "the insurer has not
+                        // logged receipt of the discharge request"
+  askWhom: null,       // set alongside `missing`: who can supply it, e.g. "ask the
+                        // insurer to confirm, or ask the hospital for proof of sending"
 }
 
 // async — the only thing that touches an iframe. For each desk:
 // connect an ActionBridgeClient, request 'read_status', dispose, with our
 // own 8-second limit (action-transport itself imposes none). A timeout,
 // a refusal, or a malformed reply all become { silent: true } for that side.
-website_compute_turn(claim_no) -> same shape as decideTurn(), plus
-  { hospitalSilent, insurerSilent }
+website_compute_turn(claim_no) -> { ...decideTurn()'s fields,
+  hospitalSilent, insurerSilent,
+  sources: [  // §3.8, point 5: who said what, and when — the wrapper's job,
+              // since decideTurn has no clock of its own to stamp a fetch with
+    { who: 'hospital', said: { ...hospital schema fields... }, at: isoTimestamp },
+    { who: 'insurer',  said: { ...insurer schema fields... },  at: isoTimestamp },
+  ]
+}
 ```
 
 **Rule order — corrected a second time in v1.2.** v1.1's order let "insurer has a receipt" match before "authorised," "waiting on the hospital," or "waiting on the family" could ever be reached. The corrected order, stopping at the first match:
@@ -155,11 +166,21 @@ Because `website_compute_turn` instantiates `ActionBridgeClient` directly from i
 
 ### 3.7 Inference and cost
 
-A Vercel function at `/api/llm` proxies to the model provider and adds the site's key server-side. `Try a sample case` works with no key from the visitor; the key is in an environment variable, never a published file (`F1`, `P6`); `base_url` is a path on the site (`M4`). Guards: per-IP daily cap, hard monthly cap, short `max_tokens`, a structured over-cap message offering BYOK. **Built on Day 2, not deferred** — `P2 page.model` sends one real request through the live router as part of Stage 1.
+A Vercel function at `/api/llm` proxies to the model provider and adds the site's key server-side. **The default provider is hosted Otari** (`otari.ai`, the challenge repo's own examples use `alibaba/qwen3.8-flash`) — not a generic placeholder choice, but the one the judging panel is specifically looking for (§3.8, point 4). `Try a sample case` works with no key from the visitor; the key is in an environment variable, never a published file (`F1`, `P6`); `base_url` is a path on the site (`M4`). Guards: per-IP daily cap, hard monthly cap, short `max_tokens`, a structured over-cap message offering BYOK. **Bring-your-own-key is a first-class, visible option, not a buried fallback** — the settings panel offers Otari's own key format first (since Otari is the default) and any OpenAI-compatible provider second. **Built on Day 2, not deferred** — `P2 page.model` sends one real request through the live router as part of Stage 1.
 
 **Until this exists (Day 1), the local conformance check runs with `--scripted-only`**, which skips the real-model-request path entirely rather than failing or hanging against a router that isn't wired up yet.
 
-### 3.8 Resilience — the family site stands alone
+### 3.8 Judge alignment — specific, not generic
+
+Five judges on this challenge have named what they're each looking for. Chhutti's architecture already does most of this by construction; this section is what makes it *visible*, not just true underneath.
+
+1. **Sites speaking for themselves, agents with limited powers.** The family site renders a small **capability table**: for `chhutti`, `hospital_desk`, `insurer_desk`, and the `referee`, one row each of *can do* / *cannot do* (e.g. `hospital_desk` — can: answer its own stage; cannot: see the insurer's data, reveal a diagnosis, speak for the insurer). This is UI, not just architecture — a judge should see the limits, not have to infer them from the HOCON.
+2. **An AI agent for every Indian citizen, including in healthcare.** Chhutti is framed, in its own copy, as **the family's own agent** — not a neutral platform sitting between two companies. The hero line and the about text say this plainly: it works for the family, not for the hospital or the insurer.
+3. **AI that knows when it isn't sure.** `turn: 'unclear'` is never a dead end. `decideTurn`'s `missing` and `askWhom` fields (§3.4) are rendered on screen whenever `turn` is `'unclear'`: what fact would resolve it, and who can supply it. "Unclear" becomes a next step, not a shrug.
+4. **Otari, open models, user choice.** Otari is the default router (§3.7), and bring-your-own-key is offered as a first-class choice next to it, not an afterthought behind a settings accordion.
+5. **Recording the sources agents use.** Every verdict carries a **sources** list (§3.4) — which desk said what, and exactly when it was asked — rendered as an expandable panel under the timeline headline. Nothing in `because` is unsourced.
+
+### 3.9 Resilience — the family site stands alone
 
 Because only the family site is submitted (§3.2):
 
@@ -191,7 +212,7 @@ Because only the family site is submitted (§3.2):
 **Not in this table, by design:** `N11 network.private_context` — nothing declares `sly_data` for it to check; the real limit is each bridge's fixed response schema and `callerOrigins`, verified by `check_partner.mjs`, not a spec check code. `P4 page.asks` is expected to report **INFO**, since Chhutti registers no irreversible action (`website_send_complaint` does not exist).
 
 **Local gates, run constantly:**
-`build_network.mjs --check` → `serve_site.mjs` → `check_partner.mjs` against each desk (confirms the bridge page loads) → `check_site.mjs --local-site --scripted-only` (Day 1, before `/api/llm` exists) → `check_site.mjs` on the live family-site URL (Day 2 onward).
+`build_network.mjs` (no `--check` the first time per desk, since it writes `bridge/action-bridge.html` and `bridge/agent-manifest.json`) → `build_network.mjs --check` on subsequent runs → `serve_site.mjs` → `check_partner.mjs` against each desk (confirms the bridge loads) → `check_site.mjs --local-site --scripted-only` (Day 1, before `/api/llm` exists) → `check_site.mjs` on the live family-site URL (Day 2 onward).
 
 ---
 
@@ -225,7 +246,7 @@ Because only the family site is submitted (§3.2):
 
 ## 6. Scope
 
-**In:** the family site, two supporting desk sites with origin-scoped bridge pages, the referee (pure + async), hand-built consent, the timeline, Hindi and English, the three-arm evaluation, the desk kit, a clean README.
+**In:** the family site, two supporting desk sites with origin-scoped `bridge-actions.js` modules, the referee (pure + async), hand-built consent, the timeline, Hindi and English, the three-arm evaluation, the desk kit, a clean README.
 
 **Out, deliberately:** logins, real hospital or insurer connections, payments, NHCX integration, more agents than listed, any feature started after **7 January**, any action that sends anything on the visitor's behalf, and any public claim that `callerOrigins` keeps a data file private.
 
@@ -233,7 +254,11 @@ Because only the family site is submitted (§3.2):
 
 ## Changelog
 
-**v1.2 (this version), applied from `CHHUTTI_FIXES_2.md`:**
+**v1.3 (this version), aligned to five judges' named focus:**
+- Added §3.8: a capability table in the UI, "the family's own agent" framing, `missing`/`askWhom` on every `'unclear'` result, Otari as the default router with BYOK first-class, and a `sources` list on every verdict.
+- Extended `decideTurn`'s and `website_compute_turn`'s return shapes with `missing`, `askWhom`, and `sources`.
+
+**v1.2, applied from `CHHUTTI_FIXES_2.md`:**
 - Corrected the bridge **transport**: it is the challenge repo's own iframe + `postMessage` `ActionBridgeClient`, not a serverless HTTP endpoint — no server-side bridge handler exists or is needed.
 - Reordered the referee's rules a second time: silent → admission-open → cleared → authorised-not-released → conflict → waiting-on-hospital → waiting-on-family → both-said-nothing-sent → insurer-has-request → fallback.
 - Replaced the generic `{stage, since, waiting_for}` bridge shape with two fixed, named schemas (one per desk) that `decideTurn` can actually consume, and a shared `waiting_for` enum.
@@ -250,4 +275,4 @@ Because only the family site is submitted (§3.2):
 - Corrected the circular citation (Chapter I, paragraph 16, not clause 3(i)) and the effective-date claim.
 - Added a hospital-only arm to the evaluation.
 - Removed the invented diagnosis field from every published file and removed `website_send_complaint`.
-- Added §3.8: the family site must work with both desks down, since it is the only submitted entry.
+- Added §3.9: the family site must work with both desks down, since it is the only submitted entry.
