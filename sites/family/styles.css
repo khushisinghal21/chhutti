@@ -1,7 +1,7 @@
-/* Chhutti's own page chrome. assistant.css (copied unchanged from the skill's
-   templates) styles the assistant section itself -- this file only styles the
-   surrounding page, kept deliberately small until Task 7-8 build the real timeline
-   and the Hindi/English, phone-first layout (CHHUTTI_SPEC.md S3.9/S3.8). */
+/* Chhutti's own page chrome, plus the timeline (Task 7) -- the one place a verdict is
+   ever shown, whether it came from "Try a sample case" or a live question through the
+   chat below it. assistant.css (copied unchanged from the skill's templates) styles
+   the assistant section itself. Hindi, and the phone-first pass, are Task 8. */
 
 :root {
   --ink: #16231d;
@@ -10,6 +10,8 @@
   --panel: #ffffff;
   --family: #1c6e5c;
   --amber: #b8791a;
+  --insurer: #2b5a78;
+  --hospital: #a14326;
   --line: #c9d2c7;
 }
 
@@ -25,7 +27,7 @@ body {
 
 .page-header,
 .page-footer,
-#timeline-placeholder,
+#timeline-main,
 .invented-banner {
   max-width: 760px;
   margin-inline: auto;
@@ -56,12 +58,166 @@ body {
   margin-block: 18px;
 }
 
-#timeline-placeholder {
-  border: 1px dashed var(--line);
-  border-radius: 12px;
-  padding: 16px;
-  color: var(--muted);
+.sample-case-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin-block: 18px;
+}
+
+.sample-case-picker label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.sample-case-picker select {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.sample-case-picker button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--family);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#sample-case-status {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#timeline {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  padding: 18px 20px;
+  margin-block: 8px 20px;
+}
+
+.timeline-sample-note {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.timeline-claim {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.timeline-headline {
+  margin: 4px 0 10px;
+  font-size: clamp(22px, 5vw, 30px);
+  line-height: 1.25;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.timeline-clock {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.timeline-clock.breached {
+  background: color-mix(in srgb, var(--amber) 18%, var(--bg));
+  color: var(--amber);
+}
+
+.timeline-because {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  color: var(--ink);
+}
+
+.timeline-because li {
+  margin-bottom: 4px;
+}
+
+.timeline-missing,
+.timeline-ask-whom {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+}
+
+.timeline-sources {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.timeline-sources summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--family);
+}
+
+.timeline-rule {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.timeline-source {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.timeline-source h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+.timeline-source:first-of-type h3 { color: var(--hospital); }
+.timeline-source:last-of-type h3 { color: var(--insurer); }
+
+.timeline-asked-at {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.source-fields {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  font-size: 13.5px;
+}
+
+.source-fields dt {
+  color: var(--muted);
+}
+
+.source-fields dd {
+  margin: 0;
+  color: var(--ink);
 }
 
 .page-footer {

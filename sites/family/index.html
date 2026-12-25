@@ -7,6 +7,7 @@
     <meta name="description" content="Tells a patient's family who is holding up a cashless hospital discharge, and why.">
     <link rel="stylesheet" href="assistant.css">
     <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
     <script type="module" src="site.js"></script>
   </head>
   <body>
@@ -21,12 +22,19 @@
     </p>
 
     <!--
-      Timeline mounts here in Task 7. For now this is a placeholder so the page has
-      somewhere for the assistant's answer to land besides the chat transcript.
+      The timeline is the one place a verdict is ever shown -- a sample case
+      (this control) and a live question through the chat below both render into the
+      same #timeline, from the same real decideTurn result (CHHUTTI_SPEC.md v1.5 S3.4,
+      S3.9). No model call happens anywhere on this page's critical path.
     -->
-    <main id="timeline-placeholder">
-      <p>The timeline (whose turn it is, the clock, the reason) renders here once Task 7
-        is built. For now, ask the assistant below for a claim number.</p>
+    <main id="timeline-main">
+      <div class="sample-case-picker">
+        <label for="sample-case-picker">Try a sample case</label>
+        <select id="sample-case-picker"></select>
+        <button id="try-sample-case" type="button">Show this case</button>
+        <span id="sample-case-status" role="status"></span>
+      </div>
+      <div id="timeline" hidden></div>
     </main>
 
     <!-- Paste of templates/assistant-section.html, filled in for Chhutti. -->

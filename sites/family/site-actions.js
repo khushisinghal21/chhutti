@@ -4,10 +4,14 @@
 //
 // compute_turn's real work is in compute-turn.js (Task 5; CHHUTTI_SPEC.md v1.5 S3.4,
 // S3.5): the consent step, the two ActionBridgeClient calls, normaliseReply, and
-// decideTurn. This file only registers it as a site action -- the schema below is
-// unchanged from the Task 1 skeleton.
+// decideTurn. This file only registers it as a site action and, as a side effect,
+// renders the SAME result into the page's #timeline (Task 7) -- the timeline is the
+// one place a verdict is ever shown, whether it came from a live question through the
+// chat or a sample case through app.js, never two separately-maintained displays of
+// the same fact.
 
 import { computeTurn } from "./compute-turn.js";
+import { renderTimeline } from "./timeline.js";
 
 const GLOSSARY = {
   "pre-authorisation": "The insurer's one-time approval, before or at admission, that treatment will be covered. IRDAI gives the insurer up to one hour to decide (Master Circular on Health Insurance Business, 2024, Chapter I, paragraph 15).",
@@ -59,15 +63,22 @@ class SiteActions {
   }
 
   /**
-   * Ask the visitor's consent, then both desks, then decide whose turn it is.
-   * compute-turn.js does the real work; this just unwraps the validated argument.
+   * Ask the visitor's consent, then both desks, then decide whose turn it is, then
+   * render the result into #timeline -- a live question through the chat updates the
+   * same display a sample case does, never a second one.
    *
    * :param args: The validated arguments, with claim_no.
    * :return: A promise of {stage, turn, clock, disagreement, because, missing,
-   *   askWhom, hospitalSilent, insurerSilent, sources}.
+   *   askWhom, hospitalSilent, insurerSilent, sources} -- the model reads exactly
+   *   this, the same object the timeline rendered from.
    */
-  static computeTurn(args) {
-    return computeTurn(args.claim_no);
+  static async computeTurn(args) {
+    const result = await computeTurn(args.claim_no);
+    const timeline = document.querySelector("#timeline");
+    if (timeline) {
+      await renderTimeline(timeline, result, { claimNo: args.claim_no, isSample: false });
+    }
+    return result;
   }
 
   /**
