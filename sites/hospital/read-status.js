@@ -7,28 +7,29 @@
 // import readStatus from here so there is exactly one place that knows the data file's
 // shape.
 //
-// Unknown claim_no: THROWS, rather than returning an {ok: false, ...} shape. The bridge
-// action's outputSchema (bridge/bridge-actions.js) describes only a found case's shape,
-// and the runtime's action schema subset (runtime/actions.js, checkSchema/validateData)
-// has no way to express "this object, OR this other, smaller object" (no oneOf/anyOf,
-// no null type). Returning a non-conforming shape for an unknown claim would make the
-// one call that is supposed to demonstrate outputSchema's validation fail on a case that
-// isn't actually malformed. Throwing sidesteps that: a thrown error never reaches
-// validateData (runtime/actions.js, ActionRegistry.execute catches it before the
-// outputSchema check and reports the action as status "unknown" with a plain message),
-// and the calling agent's grounding rules already say how to read that: nothing ran, and
-// the message says why.
+// Wire format (CHHUTTI_SPEC.md v1.5 S3.3, fix 1 of a working review): every field is
+// ALWAYS present -- the runtime's action-schema validator (runtime/actions.js) has no
+// null type and no optional-field union, so "optional" and "sometimes missing" are not
+// expressible there. A time that has not happened is the empty string "", never absent
+// and never null. "waiting_for" with nothing to wait on is the string "none", never
+// null. This is the same convention insurer-cases.json's read-status.js already used;
+// this file used to drop null-valued keys instead, which is why a real reply from this
+// desk failed the bridge's own outputSchema (an earlier version's bug, now fixed) as
+// soon as any field was null. packages/referee/normalise.mjs converts this wire format
+// into decideTurn's epoch-millisecond, null-for-nothing shape -- this file never does
+// that conversion itself, and never hands decideTurn anything directly.
 //
-// data/hospital-cases.json stores hospital.waiting_for and the three timestamp fields as
-// explicit null when that event has not happened, as the design doc describes them. The
-// runtime's schema subset also has no null type, so a found case's null-valued fields are
-// left out of what this function returns (and so out of what the outputSchema requires):
-// absence means the same thing null does in the data file. claim_no and stage are never
-// null in the sample data, so they are always present.
+// data/hospital-cases.json stores each time as "<field>_minutes_ago": a number of
+// minutes before whenever this function is called, or null if that event has not
+// happened. This function reads the clock exactly once per call (fix 2: "Store times as
+// minutes before the visit... using one reading of the clock per reply, rounded down to
+// the minute"), so a sample case's story stays the same relative to "now" forever,
+// rather than drifting into the past as real time passes. Pass `now` explicitly (epoch
+// ms) for a test or the evaluation harness, so their results never change; production
+// callers (the page, the bridge) omit it and get the real clock.
 
-/**
- * Load hospital-cases.json once and reuse it.
- */
+const NO_WAIT = "none";
+
 let casesPromise = null;
 
 /**
@@ -60,35 +61,43 @@ function loadCases() {
 }
 
 /**
- * Drop every key whose value is null, so the result matches the outputSchema's
- * optional fields (see the file comment above).
+ * Turn a "<field>_minutes_ago" value into the wire format's time string.
  *
- * :param record: A plain object.
- * :return: A new object with only the non-null keys.
+ * :param minutesAgo: A non-negative number of minutes, or null.
+ * :param nowFloored: The one clock reading this whole reply uses, already rounded down
+ *   to the minute, in epoch milliseconds.
+ * :return: An ISO-8601 string with an explicit UTC offset, or "" if minutesAgo is null.
  */
-function withoutNulls(record) {
-  const result = {};
-  for (const [key, value] of Object.entries(record)) {
-    if (value !== null) {
-      result[key] = value;
-    }
+function toWireTime(minutesAgo, nowFloored) {
+  if (minutesAgo === null) {
+    return "";
   }
-  return result;
+  return new Date(nowFloored - minutesAgo * 60_000).toISOString();
 }
 
 /**
  * Read the hospital's own-side status for one claim.
  *
  * :param claimNo: The claim number, exactly as given. Never a name or a diagnosis.
- * :return: A promise of {claim_no, stage, preauth_requested_at?, discharge_request_sent_at?,
- *   released_at?, waiting_for?} -- the optional fields present only when not null.
+ * :param now: Epoch milliseconds to treat as the current instant. Defaults to the real
+ *   clock; pass a fixed value from a test or the evaluation harness for a stable result.
+ * :return: A promise of {claim_no, stage, preauth_requested_at, discharge_request_sent_at,
+ *   released_at, waiting_for} -- every field always present, per the wire format above.
  * :raises Error: When claim_no is not a case on file.
  */
-export async function readStatus(claimNo) {
+export async function readStatus(claimNo, { now = Date.now() } = {}) {
   const cases = await loadCases();
   const found = Object.hasOwn(cases, claimNo) ? cases[claimNo] : null;
   if (!found) {
     throw new Error(`No case on file for claim ${claimNo}.`);
   }
-  return withoutNulls(found);
+  const nowFloored = Math.floor(now / 60_000) * 60_000;
+  return {
+    claim_no: found.claim_no,
+    stage: found.stage,
+    preauth_requested_at: toWireTime(found.preauth_requested_at_minutes_ago, nowFloored),
+    discharge_request_sent_at: toWireTime(found.discharge_request_sent_at_minutes_ago, nowFloored),
+    released_at: toWireTime(found.released_at_minutes_ago, nowFloored),
+    waiting_for: found.waiting_for ?? NO_WAIT,
+  };
 }

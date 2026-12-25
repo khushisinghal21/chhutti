@@ -8,7 +8,7 @@ const {
   PER_IP_DAILY_CAP,
   MONTHLY_CAP,
   __resetRateLimitsForTests,
-} = await import('./completions.js');
+} = await import('../api/llm/chat/completions.js');
 
 const URL_STR = 'https://chhutti.example/api/llm/chat/completions';
 const VALID_BODY = { model: 'alibaba/qwen3.8-flash', messages: [{ role: 'user', content: 'hi' }] };
@@ -81,12 +81,59 @@ test('a disallowed model is refused with plain text, 400 -- the server-side allo
   assert.match(await res.text(), /not one this site offers/);
 });
 
-test('a declared content-length over the limit is refused before the body is read, 413', async () => {
-  const res = await POST(
-    makeRequest(VALID_BODY, { 'content-length': String(10 * 1024 * 1024) })
-  );
+test('an oversized body is refused by real byte count, 413 -- even with no Content-Length header (fix 4: "Content-Length can be missing")', async () => {
+  const oversized = {
+    model: 'alibaba/qwen3.8-flash',
+    messages: [{ role: 'user', content: 'x'.repeat(250_000) }],
+  };
+  // Headers() strips an explicit Content-Length (it's a forbidden header
+  // name), so this also exercises the no-Content-Length-at-all path that
+  // the real check has to cover, not just a declared-but-wrong one.
+  const req = new Request(URL_STR, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(oversized),
+  });
+  const res = await POST(req);
   assert.equal(res.status, 413);
   assert.match(res.headers.get('content-type'), /text\/plain/);
+});
+
+test('a small body under the limit is read normally', async () => {
+  stubUpstreamSuccess();
+  try {
+    const res = await POST(makeRequest(VALID_BODY));
+    assert.equal(res.status, 200);
+  } finally {
+    restoreFetch();
+  }
+});
+
+test('only the runtime\'s own fields (plus our max_tokens) reach the provider -- never the whole body as received', async () => {
+  let seenBody = null;
+  global.fetch = async (_url, init) => {
+    seenBody = JSON.parse(init.body);
+    return new Response('data: {}\n\n', { status: 200, headers: { 'content-type': 'text/event-stream' } });
+  };
+  try {
+    await POST(
+      makeRequest({
+        ...VALID_BODY,
+        tools: [{ type: 'function', function: { name: 'website_compute_turn' } }],
+        tool_choice: 'auto',
+        // Not a field the runtime ever sends, and not one this proxy should forward.
+        something_a_visitor_added: 'should never reach the provider',
+      })
+    );
+    assert.equal(seenBody.model, VALID_BODY.model);
+    assert.deepEqual(seenBody.messages, VALID_BODY.messages);
+    assert.equal(seenBody.max_tokens, 600, 'the proxy sets its own max_tokens -- the runtime sends none');
+    assert.ok(seenBody.tools, 'tools, when present, are forwarded');
+    assert.equal(seenBody.tool_choice, 'auto');
+    assert.equal(seenBody.something_a_visitor_added, undefined, 'an unexpected field must not reach the provider');
+  } finally {
+    restoreFetch();
+  }
 });
 
 test('never forwards the visitor\'s own Authorization header upstream', async () => {

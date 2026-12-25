@@ -40,7 +40,7 @@ class BridgeActions {
   static readStatusAction() {
     return {
       name: "read_status",
-      description: "Reads BharatInsure's own record for one claim number: its stage, the pre-authorisation or discharge-authorization timestamps BharatInsure holds, and what BharatInsure is waiting for, if anything. Never returns a diagnosis or a patient's name -- this desk holds neither.",
+      description: "Reads BharatInsure's own record for one claim number: the pre-authorisation and discharge-authorization timestamps BharatInsure holds, and what BharatInsure is waiting for, if anything. Does not report a stage -- only the hospital desk does. Never returns a diagnosis or a patient's name -- this desk holds neither.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.CALLERS,
@@ -60,10 +60,12 @@ class BridgeActions {
       outputSchema: {
         type: "object",
         additionalProperties: false,
-        required: ["claim_no", "stage", "preauth_decided_at", "discharge_request_received_at", "discharge_authorized_at", "waiting_for"],
+        required: ["claim_no", "preauth_decided_at", "discharge_request_received_at", "discharge_authorized_at", "waiting_for"],
         properties: {
+          // No "stage" (CHHUTTI_SPEC.md v1.5 S3.3, fix 1): the referee takes stage from
+          // the hospital only. An earlier version required and sent one here anyway,
+          // which decideTurn correctly rejected as a field outside the insurer schema.
           claim_no: { type: "string", minLength: 1, maxLength: 40, description: "The claim number this status is for." },
-          stage: { type: "string", enum: ["admission", "discharge-pending"], description: "The stage BharatInsure has this claim in." },
           preauth_decided_at: { type: "string", maxLength: 40, description: "When BharatInsure decided pre-authorisation, in ISO 8601, or \"\" when not yet decided or not tracked at this stage." },
           discharge_request_received_at: { type: "string", maxLength: 40, description: "When BharatInsure received the hospital's discharge authorization request, in ISO 8601, or \"\" when none has been received." },
           discharge_authorized_at: { type: "string", maxLength: 40, description: "When BharatInsure granted final (discharge) authorization, in ISO 8601, or \"\" when not yet granted." },

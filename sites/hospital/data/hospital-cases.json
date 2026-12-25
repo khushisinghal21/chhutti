@@ -2,65 +2,65 @@
   "CH-1001": {
     "claim_no": "CH-1001",
     "stage": "discharge-pending",
-    "preauth_requested_at": "2026-12-25T04:25:53+00:00",
-    "discharge_request_sent_at": null,
-    "released_at": null,
+    "preauth_requested_at_minutes_ago": 400,
+    "discharge_request_sent_at_minutes_ago": null,
+    "released_at_minutes_ago": null,
     "waiting_for": null
   },
   "CH-1009": {
     "claim_no": "CH-1009",
     "stage": "discharge-pending",
-    "preauth_requested_at": "2026-12-25T07:40:53+00:00",
-    "discharge_request_sent_at": "2026-12-25T11:55:53+00:00",
-    "released_at": null,
+    "preauth_requested_at_minutes_ago": 400,
+    "discharge_request_sent_at_minutes_ago": 150,
+    "released_at_minutes_ago": null,
     "waiting_for": null
   },
   "CH-1017": {
     "claim_no": "CH-1017",
     "stage": "discharge-pending",
-    "preauth_requested_at": "2026-12-25T09:25:53+00:00",
-    "discharge_request_sent_at": null,
-    "released_at": null,
+    "preauth_requested_at_minutes_ago": 400,
+    "discharge_request_sent_at_minutes_ago": null,
+    "released_at_minutes_ago": null,
     "waiting_for": null
   },
   "CH-1023": {
     "claim_no": "CH-1023",
     "stage": "discharge-pending",
-    "preauth_requested_at": "2026-12-25T11:05:53+00:00",
-    "discharge_request_sent_at": "2026-12-25T13:25:53+00:00",
-    "released_at": null,
+    "preauth_requested_at_minutes_ago": 400,
+    "discharge_request_sent_at_minutes_ago": 60,
+    "released_at_minutes_ago": null,
     "waiting_for": null
   },
   "CH-1030": {
     "claim_no": "CH-1030",
     "stage": "discharge-pending",
-    "preauth_requested_at": "2026-12-25T11:05:53+00:00",
-    "discharge_request_sent_at": "2026-12-25T12:55:53+00:00",
-    "released_at": "2026-12-25T14:05:53+00:00",
+    "preauth_requested_at_minutes_ago": 400,
+    "discharge_request_sent_at_minutes_ago": 90,
+    "released_at_minutes_ago": 20,
     "waiting_for": null
   },
   "CH-1035": {
     "claim_no": "CH-1035",
     "stage": "admission",
-    "preauth_requested_at": "2026-12-25T14:05:53+00:00",
-    "discharge_request_sent_at": null,
-    "released_at": null,
+    "preauth_requested_at_minutes_ago": 20,
+    "discharge_request_sent_at_minutes_ago": null,
+    "released_at_minutes_ago": null,
     "waiting_for": null
   },
   "CH-1040": {
     "claim_no": "CH-1040",
     "stage": "discharge-pending",
-    "preauth_requested_at": "2026-12-25T09:25:53+00:00",
-    "discharge_request_sent_at": "2026-12-25T11:00:53+00:00",
-    "released_at": null,
-    "waiting_for": "insurer_response"
+    "preauth_requested_at_minutes_ago": 400,
+    "discharge_request_sent_at_minutes_ago": 205,
+    "released_at_minutes_ago": null,
+    "waiting_for": null
   },
   "CH-1045": {
     "claim_no": "CH-1045",
     "stage": "discharge-pending",
-    "preauth_requested_at": "2026-12-25T11:55:53+00:00",
-    "discharge_request_sent_at": "2026-12-25T13:20:53+00:00",
-    "released_at": null,
+    "preauth_requested_at_minutes_ago": 400,
+    "discharge_request_sent_at_minutes_ago": 65,
+    "released_at_minutes_ago": null,
     "waiting_for": null
   }
 }

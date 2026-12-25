@@ -40,15 +40,19 @@ class BridgeActions {
    * Describe the shared read: the page's own "read_status" action has the same name and
    * input, so the network's instructions fit both.
    *
-   * outputSchema matches the hospital schema from CHHUTTI_SPEC.md S3.3 exactly:
+   * outputSchema matches the hospital schema from CHHUTTI_SPEC.md v1.5 S3.3 exactly:
    * {claim_no, stage, preauth_requested_at, discharge_request_sent_at, released_at,
-   * waiting_for}. This is load-bearing, not decorative: the runtime validates every
-   * result against it (runtime/actions.js, ActionRegistry.execute) before the reply ever
-   * leaves this origin, so a malformed reply fails here rather than reaching the family
-   * site. The runtime's action schema subset has no null type and no oneOf (see
-   * ../read-status.js's file comment), so a field whose value is null in
-   * data/hospital-cases.json is left out of the result instead of sent as null; every
-   * property below but claim_no and stage is therefore optional, not required.
+   * waiting_for}, every field ALWAYS required. This is load-bearing, not decorative:
+   * the runtime validates every result against it (runtime/actions.js,
+   * ActionRegistry.execute) before the reply ever leaves this origin, so a malformed
+   * reply fails here rather than reaching the family site. The runtime's action schema
+   * subset has no null type and no oneOf (see ../read-status.js's file comment), so a
+   * time that has not happened is the string "" and "nothing to wait on" is the string
+   * "none" -- never an absent key. An earlier version made every field but claim_no
+   * and stage optional and omitted null-valued ones instead, which both diverged from
+   * the insurer desk's own convention and meant a real reply (which always sends every
+   * field, per read-status.js) was never actually exercising this schema's required
+   * list the way it looked like it was.
    *
    * :return: The action definition.
    */
@@ -75,7 +79,14 @@ class BridgeActions {
       outputSchema: {
         type: "object",
         additionalProperties: false,
-        required: ["claim_no", "stage"],
+        required: [
+          "claim_no",
+          "stage",
+          "preauth_requested_at",
+          "discharge_request_sent_at",
+          "released_at",
+          "waiting_for",
+        ],
         properties: {
           claim_no: {
             type: "string",
@@ -86,24 +97,22 @@ class BridgeActions {
             type: "string",
             enum: ["admission", "discharge-pending"],
           },
+          // "" means that time has not happened -- never absent, never null.
           preauth_requested_at: {
             type: "string",
-            minLength: 1,
             maxLength: 40,
           },
           discharge_request_sent_at: {
             type: "string",
-            minLength: 1,
             maxLength: 40,
           },
           released_at: {
             type: "string",
-            minLength: 1,
             maxLength: 40,
           },
           waiting_for: {
             type: "string",
-            enum: ["hospital_document", "insurer_response", "family_document"],
+            enum: ["none", "hospital_document", "insurer_response", "family_document"],
           },
         },
       },

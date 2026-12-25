@@ -1,8 +1,10 @@
 # Chhutti — spec and architecture
 
-**Version 1.4 · 25 December 2026 · for the Open Agentic Web Challenge (Cognizant AI Lab), due 11 January 2027, 21:30 IST (8:00 am Pacific)**
+**Version 1.5 · 25 December 2026 · for the Open Agentic Web Challenge (Cognizant AI Lab), due 11 January 2027, 21:30 IST (8:00 am Pacific)**
 
-> Changes are listed at the bottom under **Changelog**. v1.4 makes the India rules a single data file the referee reads rather than hardcoded constants, fixes two sentences the referee could say that weren't true, adds a fourth evaluation arm and an independent-labeling process, removes a claim that the model "cannot" contradict the referee, and tightens the competitive framing, the video, the licence and the scope. v1.3 corrected the bridge *transport* a second time and added judge-alignment wording that this version removes (the underlying features stay — see the Changelog). v1.2 corrected it once already; v1.1 removed `sly_data` and first reordered the referee's rules.
+> Changes are listed at the bottom under **Changelog**. v1.5 fixes a real bug caught by running all 8 sample cases through the actual desk code rather than hand-made inputs — the two desks sent inconsistent, partly-optional reply shapes that `decideTurn` rejected outright — by introducing one wire format both desks follow and a `normaliseReply` translation layer; switches the sample data from fixed calendar dates to minutes-before-the-visit, so a demo case never goes stale; copies the referee into the family site itself, since Vercel only ever publishes `sites/family/`; and hardens the model proxy's spending guard. v1.4 made the India rules a single data file, fixed two untrue referee sentences, added a fourth evaluation arm, and tightened the competitive framing and scope. v1.3 corrected the bridge *transport* a second time and added judge-alignment wording that v1.4 removed (the underlying features stayed). v1.2 corrected it once already; v1.1 removed `sly_data` and first reordered the referee's rules.
+>
+> **Domain:** `chhutti.vercel.app` is confirmed available and has been reserved as an empty Vercel project. It has not been deployed to. Both desks' `callerOrigins` already name it (not a temporary preview domain), so nothing needs to change there once a deploy happens.
 
 Chhutti tells a patient's family in India who is holding up a cashless hospital discharge, and why. It is one submitted site — the family site — backed by two companion desk sites, and it answers the question by calling each desk's own typed status check directly, as plain code, and comparing the two clocks against one published rules file.
 
@@ -99,17 +101,25 @@ Both `website_compute_turn`, `website_draft_complaint` **and** `website_glossary
 
 **One handler, registered twice:** `read_status(claim_no)` is written once, in `bridge/bridge-actions.js`. It is registered (a) as `website_read_status` in `hospital_desk`'s own `actions.agentTools` and its front agent's `tools`, so the front agent can actually answer a status question — and (b) for cross-site use through `action-bridge.html`, which the family site's own code reaches directly with `ActionBridgeClient` (§3.5). Same code, two callers.
 
-**Hospital status schema — fixed, not generic.** `decideTurn` needs named timestamps, so a generic `{stage, since, waiting_for}` triple cannot connect to it. Each desk has its own fixed response schema:
+**Hospital status schema — fixed, not generic, in two forms.** `decideTurn` needs named timestamps, so a generic `{stage, since, waiting_for}` triple cannot connect to it — and the two forms matter, because confusing them is exactly the bug a working review caught (both desks' real replies, run through `decideTurn` unchanged, threw on every one of the 8 sample cases):
 
-```
-hospital: { claim_no, stage, preauth_requested_at, discharge_request_sent_at, released_at, waiting_for }
-insurer:  { claim_no, preauth_decided_at, discharge_request_received_at, discharge_authorized_at, waiting_for }
-waiting_for ∈ { "hospital_document", "insurer_response", "family_document", null }
-```
+- **The wire format** — what each desk's `read_status` actually sends, and what its `outputSchema` actually validates. The runtime's action-schema subset has no null type and no optional-field union (`runtime/actions.js`), so **every field is always present, with no exceptions**: a time that has not happened is the string `""`, never omitted and never `null`; "nothing to wait on" is the string `"none"`, never `null`. **The insurer's wire reply never has a `stage` field at all** — only the hospital's does; an earlier version of this desk's code required and sent one anyway, which is exactly what `decideTurn` rejected as a field outside its schema.
+  ```
+  hospital (wire): { claim_no, stage, preauth_requested_at, discharge_request_sent_at, released_at, waiting_for }
+  insurer  (wire): { claim_no, preauth_decided_at, discharge_request_received_at, discharge_authorized_at, waiting_for }
+  waiting_for (wire) ∈ { "hospital_document", "insurer_response", "family_document", "none" }
+  ```
+- **`decideTurn`'s own format** — epoch-millisecond numbers, with real `null` for "has not happened" or "nothing to wait on". This is what §3.4 already described, and it does not change.
 
-Both `read_status` handlers validate their own reply against this schema before returning it, and the referee validates again on receipt (`test_malformed_bridge_reply_is_rejected`) — reject, never coerce.
+**`normaliseReply(side, expectedClaimNo, reply)`** (`packages/referee/normalise.mjs`) is the translation between them — the only place `""`/`"none"` become `null` and ISO text becomes epoch milliseconds. It is pure, sits beside the referee, and is exactly as strict as `decideTurn` itself: it throws on a date with no explicit UTC offset, a date it cannot parse, a field outside the expected set (missing or extra), or a `claim_no` that doesn't match the one actually asked about. `website_compute_turn` calls it, once per desk, before calling `decideTurn` — `decideTurn` itself is unchanged and stays exactly as strict as before (`test_malformed_bridge_reply_is_rejected`).
+
+Both desks' `read_status` handlers validate their own wire reply against their `outputSchema` before returning it (reject, never coerce), and `normaliseReply` validates again on the way into `decideTurn`.
 
 **Insurer desk — `insurer_desk`** (2 agents + 1 bridge module), the mirror image, over `insurer-cases.json`, with its own `bridge/bridge-actions.js` and the insurer schema above.
+
+**Sample case times never go stale.** Both `data/*-cases.json` files store each time as `"<field>_minutes_ago"` — minutes before whenever `read_status` is actually called — not a fixed calendar date. A fixed date demo's clocks silently drift later and later every day after it was written; this doesn't, because `read_status` reads the clock once per reply (rounded down to the minute) and computes each wire timestamp relative to that instant. Production callers (the page, the bridge) call `readStatus`/`read_status` with no override and get the real clock; a test or the evaluation harness passes a fixed `now` explicitly, so their results never change. The 8 demo cases' verdicts, and whether each clock reports breached, are identical whether `now` is 25 December 2026, 12 January 2027, or 19 January 2027 — confirmed by running all three through the real pipeline, not asserted.
+
+**Where the referee's code actually runs.** `packages/referee/` (the referee, `normaliseReply`, and `rules/in.json`) is the only place any of it is edited. Vercel only ever publishes `sites/family/` — a browser cannot fetch a file outside the site it loaded — so `node scripts/copy-referee.mjs` copies all three into `sites/family/referee/`, and that copy is committed (deployment needs no build step). `scripts/copy-referee.mjs --check` fails, naming the file, if the copy has drifted from the source; this runs before every commit that touches `packages/referee/`.
 
 **A published permissions table.** The README states, in one row per component — `chhutti`, `escalation`, `explainer`, `hospital_desk`, `hospital_billing`, `insurer_desk`, `insurer_claims`, and the referee itself — what it can read, what it can do, and what it cannot do, plainly stating that **no agent can send anything, and no agent decides whose turn it is.** This is not a restatement of the architecture for its own sake: a reader should be able to see each agent's limits without reconstructing them from the HOCON.
 
@@ -202,6 +212,11 @@ A Vercel function proxies to the model provider and adds the site's key server-s
 - Over the cap, it replies `429` with `Content-Type: text/plain` and one short sentence — not JSON — since the chat shows that text to the visitor exactly as written.
 - The two desks' agents, when loaded as peer networks, run on this same router and are paid for by the same site — their calls count against the cap too.
 - `Try a sample case` works with **no key from the visitor**; the key is in an environment variable, never a published file (`F1`, `P6`).
+- Every field sent to the provider comes from a fixed allow-list — `model`, `messages`, `stream`, `tools`, `tool_choice` (exactly what the runtime itself sends) plus a `max_tokens` the proxy sets itself, since the runtime sends none. The whole request body is never forwarded as received.
+- The real byte count of the body is measured as it is read, not inferred from a `Content-Length` header, which can be absent or wrong.
+- A request is counted against the caps **before** the provider is called, not after — counting afterward lets a burst of concurrent requests all read the same under-cap number and all proceed.
+
+**The spending caps are best-effort, and the spec says so rather than overclaiming.** The per-IP and monthly counters live in the proxy's own memory, which is not shared across Vercel's Fluid Compute instances and is wiped on every cold start or redeploy. The **actual safeguard** is a hard spending cap set on the provider key itself, in Otari's own dashboard, before the key is ever used in production — not an environment-variable value this proxy can enforce in code. A shared, atomic store (such as a Redis instance from the Vercel Marketplace) would close the gap properly; creating one is an infrastructure decision that needs the project owner's approval first; until that happens, this proxy's in-memory counters are a speed bump on ordinary traffic, and the provider's own cap is what actually holds.
 
 ### 3.9 Resilience — the family site stands alone
 
@@ -301,7 +316,15 @@ The diagnosis-refusal demo and the complaint draft move to the written descripti
 
 ## Changelog
 
-**v1.4 (this version):**
+**v1.5 (this version), caught by running the real desk code, not hand-made inputs:**
+- Fixed a real bug: both desks' replies had inconsistent, partly-optional shapes (the insurer sent a `stage` field `decideTurn` never expected; the hospital omitted null fields instead of sending `""`/`"none"`), which made every one of the 8 sample cases throw. Introduced one wire format both desks follow and `normaliseReply` as the pure translation layer into `decideTurn`'s own format; `decideTurn` itself is unchanged and stays exactly as strict.
+- Switched both desks' sample data from fixed calendar dates to minutes-before-the-visit, so a demo case's clock state never drifts with real time; confirmed identical verdicts across 25 December 2026, 12 January 2027, and 19 January 2027 by actually running the pipeline, not by assertion.
+- Added `scripts/copy-referee.mjs` and its `--check` mode: the referee now ships inside `sites/family/referee/`, since Vercel only publishes `sites/family/` and a browser cannot fetch a file outside the site it loaded.
+- Hardened the model proxy: counts against the cap before calling the provider rather than after, measures the real byte count of the body rather than trusting `Content-Length`, forwards only a fixed allow-list of fields plus its own `max_tokens`, and states plainly that its in-memory caps are best-effort — the real safeguard is a cap on the provider key itself, and a shared store needs the project owner's approval before it's added.
+- Moved the proxy's test file out of the `api/` folder, where it was being bundled and published as a live function.
+- Confirmed `chhutti.vercel.app` is available and reserved it as an empty project (not deployed to) — the domain both desks' `callerOrigins` already assumed is the real one, not a placeholder.
+
+**v1.4 (previous version):**
 - Fixed the model proxy's actual contract: the runtime calls `<base_url>/chat/completions`, so a function mounted at `/api/llm` must answer `/api/llm/chat/completions`, not `/api/llm` itself; added the streaming, header-stripping, model-allowlist, size-limit, and plain-text-429 requirements; counted the two desks' peer-network calls against the same cap.
 - Moved the three fixed limits and paragraph numbers that were previously scattered (and, in the referee's code, hardcoded) into one file, `packages/referee/rules/in.json`; `decideTurn` now takes `rules` as a parameter and loads nothing itself.
 - Fixed two sentences the built referee could say that weren't true: rule 9 no longer says "before the three-hour clock runs out" once it already has; rule 6 no longer claims the clock "does not pause" — it states only when the clock began and ends.
