@@ -2,10 +2,12 @@
 // agent-manifest.json loads this module through "actions.module". Only the names in
 // "actions.agentTools" become model tools, called website_<name>.
 //
-// Task 1 stub: compute_turn returns a fixed shape so the network can be built, served
-// and exercised end to end before the referee (Task 3) and the two desks' bridges
-// (Tasks 4-5) exist. decideTurn and the real bridge calls replace ComputeTurn.execute
-// without changing this file's registration or schema. See CHHUTTI_SPEC.md S3.4, S3.5.
+// compute_turn's real work is in compute-turn.js (Task 5; CHHUTTI_SPEC.md v1.5 S3.4,
+// S3.5): the consent step, the two ActionBridgeClient calls, normaliseReply, and
+// decideTurn. This file only registers it as a site action -- the schema below is
+// unchanged from the Task 1 skeleton.
+
+import { computeTurn } from "./compute-turn.js";
 
 const GLOSSARY = {
   "pre-authorisation": "The insurer's one-time approval, before or at admission, that treatment will be covered. IRDAI gives the insurer up to one hour to decide (Master Circular on Health Insurance Business, 2024, Chapter I, paragraph 15).",
@@ -57,28 +59,15 @@ class SiteActions {
   }
 
   /**
-   * Task 1 stub. Task 5 replaces this with a hand-built consent step followed by two
-   * ActionBridgeClient calls (one per desk) and a call to packages/referee's
-   * decideTurn -- see CHHUTTI_SPEC.md S3.4 and S3.5, and Task 5 of the implementation
-   * plan. The shape returned here is the final shape; only the body changes.
+   * Ask the visitor's consent, then both desks, then decide whose turn it is.
+   * compute-turn.js does the real work; this just unwraps the validated argument.
    *
    * :param args: The validated arguments, with claim_no.
-   * :return: {stage, turn, clock, disagreement, because, missing, askWhom, sources}
+   * :return: A promise of {stage, turn, clock, disagreement, because, missing,
+   *   askWhom, hospitalSilent, insurerSilent, sources}.
    */
   static computeTurn(args) {
-    return {
-      stage: "unclear",
-      turn: "unclear",
-      clock: { name: null, startedAt: null, deadlineAt: null, msLeft: null, breached: false },
-      disagreement: [],
-      because: [
-        `Chhutti is not yet wired to either desk for claim ${args.claim_no}.`,
-        "This is the Task 1 skeleton; Tasks 4 and 5 add the real bridges.",
-      ],
-      missing: "Both desks' live status.",
-      askWhom: "Nobody yet -- this is a placeholder result, not a real finding.",
-      sources: [],
-    };
+    return computeTurn(args.claim_no);
   }
 
   /**
