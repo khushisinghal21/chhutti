@@ -1,0 +1,478 @@
+<title>Chhutti Architecture</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F2F4F1;
+    --panel:#FFFFFF;
+    --ink:#16231D;
+    --muted:#5B6B61;
+    --line:#C9D2C7;
+    --family:#1C6E5C;
+    --family-tint:#E3F0EC;
+    --hospital:#A14326;
+    --hospital-tint:#F7E8E2;
+    --insurer:#2B5A78;
+    --insurer-tint:#E6EEF2;
+    --referee:#6B5B8A;
+    --referee-tint:#ECE8F2;
+    --amber:#B8791A;
+    --amber-tint:#F6ECDA;
+    --cloud:#7B8699;
+    --f-sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --f-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#10160F;
+      --panel:#1A241D;
+      --ink:#EAF2EC;
+      --muted:#9FB3A8;
+      --line:#2E3C33;
+      --family:#4FC3A6;
+      --family-tint:#15302A;
+      --hospital:#E08A68;
+      --hospital-tint:#3A2419;
+      --insurer:#86B8DA;
+      --insurer-tint:#1C2E3A;
+      --referee:#BCA8DF;
+      --referee-tint:#2A2440;
+      --amber:#E0AE52;
+      --amber-tint:#352A15;
+      --cloud:#8893A1;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#10160F;
+    --panel:#1A241D;
+    --ink:#EAF2EC;
+    --muted:#9FB3A8;
+    --line:#2E3C33;
+    --family:#4FC3A6;
+    --family-tint:#15302A;
+    --hospital:#E08A68;
+    --hospital-tint:#3A2419;
+    --insurer:#86B8DA;
+    --insurer-tint:#1C2E3A;
+    --referee:#BCA8DF;
+    --referee-tint:#2A2440;
+    --amber:#E0AE52;
+    --amber-tint:#352A15;
+    --cloud:#8893A1;
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--f-sans);
+    padding-inline:20px;
+    padding-block:36px 56px;
+  }
+  main{max-width:1180px;margin-inline:auto;}
+
+  .eyebrow{
+    font:600 11px/1 var(--f-mono);
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:var(--family);
+  }
+  h1{
+    font:700 clamp(22px,4vw,32px)/1.25 var(--f-sans);
+    margin:10px 0 8px;
+    text-wrap:balance;
+    letter-spacing:-.01em;
+  }
+  .dek{
+    font:400 15px/1.55 var(--f-sans);
+    color:var(--muted);
+    max-width:64ch;
+    margin:0 0 20px;
+  }
+  .dek b{color:var(--ink);font-weight:600;}
+
+  .version{
+    display:inline-block;
+    font:600 10.5px var(--f-mono);
+    letter-spacing:.03em;
+    color:var(--amber);
+    background:var(--amber-tint);
+    border:1px solid var(--amber);
+    border-radius:20px;
+    padding:3px 10px;
+    margin:0 0 20px;
+  }
+
+  .banner{
+    border:1px solid var(--line);
+    border-left:3px solid var(--amber);
+    background:var(--panel);
+    border-radius:8px;
+    padding:10px 14px;
+    font:400 12.5px/1.5 var(--f-sans);
+    color:var(--muted);
+    margin:0 0 30px;
+  }
+  .banner b{color:var(--ink);}
+
+  figure{margin:0 0 20px;}
+  .diagram-scroll{
+    overflow-x:auto;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:var(--panel);
+    padding:6px;
+  }
+  .diagram-scroll svg{
+    display:block;
+    width:1200px;
+    max-width:none;
+    height:auto;
+  }
+  figcaption{
+    font:400 12.5px/1.5 var(--f-sans);
+    color:var(--muted);
+    margin-top:10px;
+    max-width:74ch;
+  }
+  figcaption b{color:var(--ink);font-weight:600;}
+
+  /* ---- diagram element classes ---- */
+  text{font-family:var(--f-sans);}
+  .mono{font-family:var(--f-mono);}
+  .t-ink{fill:var(--ink);}
+  .t-muted{fill:var(--muted);}
+  .t-amber{fill:var(--amber);}
+  .w600{font-weight:600;}
+  .w700{font-weight:700;}
+
+  .frame{stroke:var(--line);stroke-width:2;stroke-dasharray:7 5;fill:none;}
+  .frame-label{fill:var(--ink);}
+
+  .n-family{color:var(--family);}
+  .n-family rect{fill:var(--panel);stroke:currentColor;stroke-width:2.5;}
+  .n-hospital{color:var(--hospital);}
+  .n-hospital rect{fill:var(--panel);stroke:currentColor;stroke-width:2.5;}
+  .n-insurer{color:var(--insurer);}
+  .n-insurer rect{fill:var(--panel);stroke:currentColor;stroke-width:2.5;}
+  .n-referee{color:var(--referee);}
+  .n-referee rect{fill:var(--referee-tint);stroke:currentColor;stroke-width:2.5;}
+  .n-timeline{color:var(--family);}
+  .n-timeline rect{fill:var(--family-tint);stroke:currentColor;stroke-width:2;}
+  .n-privacy{color:var(--amber);}
+  .n-privacy rect{fill:var(--panel);stroke:currentColor;stroke-width:1.5;}
+  .n-cloud{color:var(--cloud);}
+  .n-cloud rect{fill:var(--panel);stroke:currentColor;stroke-width:2;stroke-dasharray:5 5;}
+  .n-origin-family{color:var(--family);}
+  .n-origin-family rect{fill:var(--panel);stroke:currentColor;stroke-width:2;}
+  .n-origin-hospital{color:var(--hospital);}
+  .n-origin-hospital rect{fill:var(--panel);stroke:currentColor;stroke-width:2;}
+  .n-origin-insurer{color:var(--insurer);}
+  .n-origin-insurer rect{fill:var(--panel);stroke:currentColor;stroke-width:2;}
+  .n-bridge{color:var(--amber);}
+  .n-bridge rect{fill:var(--amber-tint);stroke:currentColor;stroke-width:1.75;stroke-dasharray:5 3;}
+
+  .lbl-title{font-size:13.5px;fill:currentColor;}
+  .lbl-sub{font-size:10.5px;fill:currentColor;opacity:.78;}
+
+  .flow{stroke:var(--ink);color:var(--ink);fill:none;stroke-width:1.75;}
+  .flow-muted{stroke:var(--muted);color:var(--muted);fill:none;stroke-width:1.25;stroke-dasharray:4 4;}
+  .flow-hospital{stroke:var(--hospital);color:var(--hospital);fill:none;stroke-width:2;}
+  .flow-insurer{stroke:var(--insurer);color:var(--insurer);fill:none;stroke-width:2;}
+  .flow-family{stroke:var(--family);color:var(--family);fill:none;stroke-width:2;}
+  .flow-bridge{stroke:var(--amber);color:var(--amber);fill:none;stroke-width:2.25;}
+  .flow-side-hospital{stroke:var(--hospital);color:var(--hospital);fill:none;stroke-width:1.25;stroke-dasharray:4 3;opacity:.85;}
+  .flow-side-insurer{stroke:var(--insurer);color:var(--insurer);fill:none;stroke-width:1.25;stroke-dasharray:4 3;opacity:.85;}
+  .no-link{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4;fill:none;}
+  .lock{color:var(--amber);}
+
+  /* ---- legend + reference table ---- */
+  .legend{
+    display:flex;flex-wrap:wrap;gap:10px 24px;
+    margin:0 0 28px;
+    font:400 12px/1.4 var(--f-sans);
+    color:var(--muted);
+  }
+  .legend span.sw{
+    display:inline-block;width:11px;height:11px;border-radius:3px;
+    margin-right:7px;vertical-align:-1px;
+  }
+  .legend .ln{display:inline-flex;align-items:center;}
+  .legend .key{display:inline-block;width:22px;height:0;border-top-width:2px;border-top-style:solid;margin-right:7px;vertical-align:2px;}
+
+  h2{
+    font:700 14px/1.3 var(--f-sans);
+    letter-spacing:-.005em;
+    margin:0 0 12px;
+  }
+  table{border-collapse:collapse;width:100%;font-size:12.5px;}
+  th,td{
+    text-align:left;
+    padding:9px 12px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  th{font:600 11px var(--f-sans);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+  td.code{font:600 11.5px var(--f-mono);color:var(--ink);white-space:nowrap;}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:34px;}
+  .table-wrap table{min-width:640px;}
+  .table-wrap th:first-child,.table-wrap td:first-child{padding-left:16px;}
+
+  footer{
+    font:400 11.5px/1.6 var(--f-mono);
+    color:var(--muted);
+    border-top:1px solid var(--line);
+    padding-top:14px;
+    margin-top:8px;
+  }
+</style>
+
+<main>
+  <div class="eyebrow">Open Agentic Web Challenge &middot; Architecture</div>
+  <h1>How Chhutti decides whose turn it is</h1>
+  <p class="dek">One submitted site, two supporting desks. <b>The model reads the question and phrases the answer. A pure function, wired to a typed bridge on each desk, decides whose turn it is &mdash; the model never sees a timestamp.</b></p>
+  <div class="version">v1.2 &middot; bridge is an iframe, not an endpoint &middot; rule order corrected again</div>
+
+  <div class="banner"><b>Sample data only.</b> Shanti Hospital and BharatInsure are invented. No real hospital, insurer or patient is involved &mdash; and no diagnosis or patient name exists in any published file, anywhere.</div>
+
+  <figure>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 1200 1020" role="img" aria-label="Chhutti architecture: a visitor's browser loads the family site's chhutti agent, which calls the referee with only a claim number. The referee asks the visitor to confirm contacting both desks in one consent step it built itself, then, running as plain code, connects to each desk's bridge.html through a hidden iframe using the runtime's ActionBridgeClient, reads a fixed named schema of timestamps back over postMessage, decides whose turn it is, and renders the timeline. A separate, de-emphasised text-only channel lets chhutti ask a desk's own agent a free-text question, such as the diagnosis-refusal demo, and that channel never carries a timestamp. Every agent's model request goes through one shared router to the family site's own proxy, which alone holds the provider key.">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+          <g id="lock">
+            <path d="M-6,-1 a6,6 0 0 1 12,0 v3 h-12 z" fill="none" stroke="currentColor" stroke-width="2"/>
+            <rect x="-8" y="1" width="16" height="13" rx="2.5" fill="currentColor"/>
+          </g>
+        </defs>
+
+        <!-- ===================== browser frame ===================== -->
+        <rect class="frame" x="30" y="30" width="1140" height="580" rx="24"/>
+        <text class="frame-label w700" x="54" y="58" font-size="13" letter-spacing=".04em">VISITOR'S BROWSER</text>
+        <text class="t-muted" x="54" y="76" font-size="11">one tab = the entire execution container</text>
+
+        <!-- question bubble -->
+        <text class="t-muted" x="64" y="96" font-size="9.5" letter-spacing=".04em">VISITOR'S QUESTION &middot; HINDI OR ENGLISH</text>
+        <rect x="64" y="104" width="230" height="56" rx="14" fill="var(--panel)" stroke="var(--family)" stroke-width="1.5"/>
+        <text class="t-ink w600" x="179" y="127" font-size="12" text-anchor="middle">&#8220;Papa ki chhutti</text>
+        <text class="t-ink w600" x="179" y="144" font-size="12" text-anchor="middle">kab hogi?&#8221;</text>
+        <line class="flow" x1="179" y1="160" x2="179" y2="206" marker-end="url(#arrow)"/>
+
+        <!-- chhutti node -->
+        <g class="n-family">
+          <rect x="64" y="210" width="230" height="104" rx="14"/>
+          <text class="lbl-title w700" x="179" y="234" text-anchor="middle">chhutti</text>
+          <text class="lbl-sub mono" x="179" y="252" text-anchor="middle">front agent &middot; family site</text>
+          <text class="t-ink" x="179" y="272" font-size="11" text-anchor="middle">reads the question,</text>
+          <text class="t-ink" x="179" y="288" font-size="11" text-anchor="middle">phrases the answer &mdash;</text>
+          <text class="t-ink w600" x="179" y="304" font-size="11" text-anchor="middle">decides nothing</text>
+        </g>
+
+        <!-- hospital_desk node (conversational front agent only) -->
+        <g class="n-hospital">
+          <rect x="430" y="150" width="250" height="100" rx="14"/>
+          <text class="lbl-title w700" x="555" y="174" text-anchor="middle">hospital_desk</text>
+          <text class="lbl-sub mono" x="555" y="192" text-anchor="middle">front agent &middot; loaded in-browser</text>
+          <text class="t-ink" x="555" y="212" font-size="10.5" text-anchor="middle">text Q&amp;A only &mdash;</text>
+          <text class="t-ink w600" x="555" y="228" font-size="10.5" text-anchor="middle">refuses diagnosis, always</text>
+        </g>
+
+        <!-- insurer_desk node (conversational front agent only) -->
+        <g class="n-insurer">
+          <rect x="430" y="290" width="250" height="100" rx="14"/>
+          <text class="lbl-title w700" x="555" y="314" text-anchor="middle">insurer_desk</text>
+          <text class="lbl-sub mono" x="555" y="332" text-anchor="middle">front agent &middot; loaded in-browser</text>
+          <text class="t-ink" x="555" y="352" font-size="10.5" text-anchor="middle">text Q&amp;A only &mdash;</text>
+          <text class="t-ink w600" x="555" y="368" font-size="10.5" text-anchor="middle">refuses diagnosis, always</text>
+        </g>
+
+        <!-- no shared visibility between desks -->
+        <line class="no-link" x1="460" y1="270" x2="620" y2="270"/>
+        <line class="no-link" x1="460" y1="264" x2="460" y2="276"/>
+        <line class="no-link" x1="620" y1="264" x2="620" y2="276"/>
+        <text class="t-muted w600" x="540" y="266" font-size="9.5" text-anchor="middle">no shared data</text>
+
+        <!-- referee node -->
+        <g class="n-referee">
+          <rect x="760" y="195" width="230" height="130" rx="14"/>
+          <text class="lbl-title w700" x="875" y="222" text-anchor="middle">referee</text>
+          <text class="lbl-sub mono" x="875" y="240" text-anchor="middle">website_compute_turn &middot; site action</text>
+          <text class="t-ink w600" x="875" y="266" font-size="11" text-anchor="middle">plain code. no model.</text>
+          <text class="t-ink w600" x="875" y="284" font-size="11" text-anchor="middle">reads both bridges itself</text>
+        </g>
+
+        <!-- hand-built consent gate: the runtime's own card doesn't cover this path -->
+        <line class="flow" x1="875" y1="325" x2="875" y2="338" marker-end="url(#arrow)"/>
+        <g class="n-privacy">
+          <rect x="818" y="338" width="114" height="40" rx="8"/>
+          <text class="t-amber w700" x="875" y="354" font-size="9.5" text-anchor="middle">ask first</text>
+          <text class="t-muted" x="875" y="368" font-size="8.5" text-anchor="middle">names both &middot; No stops both</text>
+        </g>
+
+        <!-- chhutti <-> hospital_desk / insurer_desk: text-only side channel, de-emphasised -->
+        <path class="flow-side-hospital" d="M294,222 L430,195" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+        <path class="flow-side-insurer" d="M294,282 L430,345" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+        <text class="t-muted" x="356" y="190" font-size="9" text-anchor="middle">free text only</text>
+        <text class="t-muted" x="356" y="361" font-size="9" text-anchor="middle">e.g. refusal demo</text>
+
+        <!-- chhutti <-> referee: claim number in, verdict out -->
+        <path class="flow" d="M294,250 L760,235" marker-end="url(#arrow)"/>
+        <text class="t-muted" x="527" y="236" font-size="9.5" text-anchor="middle">claim_no</text>
+        <path class="flow" d="M760,260 L294,265" marker-end="url(#arrow)"/>
+        <text class="t-muted" x="527" y="277" font-size="9.5" text-anchor="middle">turn + clock + because</text>
+
+        <!-- privacy callout -->
+        <g class="n-privacy">
+          <rect x="420" y="410" width="320" height="56" rx="10"/>
+          <text class="t-ink" x="580" y="430" font-size="10" text-anchor="middle">Each bridge's reply is a fixed, named</text>
+          <text class="t-ink" x="580" y="444" font-size="10" text-anchor="middle">schema &mdash; limits the answer, not the file:</text>
+          <text class="t-amber w600" x="580" y="459" font-size="9.5" text-anchor="middle">the case JSON itself stays public either way</text>
+        </g>
+
+        <!-- timeline node -->
+        <line class="flow" x1="120" y1="314" x2="120" y2="406" marker-end="url(#arrow)"/>
+        <text class="t-muted" x="132" y="358" font-size="9.5">renders</text>
+        <text class="t-muted" x="132" y="370" font-size="9.5">&#8216;because&#8217;</text>
+        <text class="t-muted" x="132" y="382" font-size="9.5">verbatim</text>
+        <g class="n-timeline">
+          <rect x="64" y="410" width="230" height="100" rx="14"/>
+          <text class="lbl-title w700" x="179" y="434" text-anchor="middle">Timeline UI</text>
+          <text class="lbl-sub mono" x="179" y="452" text-anchor="middle">?mock=1 &rarr; bundled snapshot, no model</text>
+          <text class="t-ink w600" x="179" y="474" font-size="11" text-anchor="middle">&#8220;It's the hospital's turn.&#8221;</text>
+          <text class="t-ink" x="179" y="492" font-size="10.5" text-anchor="middle">+ the clock + the reason</text>
+        </g>
+
+        <!-- shared router fan-in: chhutti + both conversational desk agents (never the referee) -->
+        <path class="flow-muted" d="M200,314 Q 600,380 1022,445" marker-end="url(#arrow)"/>
+        <path class="flow-muted" d="M530,250 Q 780,360 1030,440" marker-end="url(#arrow)"/>
+        <path class="flow-muted" d="M650,390 Q 850,430 1035,478" marker-end="url(#arrow)"/>
+        <circle cx="1050" cy="460" r="30" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text class="t-ink w600" x="1050" y="464" font-size="9.5" text-anchor="middle">router</text>
+        <text class="t-ink w700" x="1050" y="508" font-size="10.5" text-anchor="middle">shared router</text>
+        <text class="t-muted" x="1050" y="522" font-size="9" text-anchor="middle">one key, one limit &mdash;</text>
+        <text class="t-muted" x="1050" y="534" font-size="9" text-anchor="middle">not any desk's own</text>
+
+        <!-- router -> family /api/llm, crossing the boundary -->
+        <path class="flow-family" d="M1050,490 L1050,636 L205,636 L205,658" marker-end="url(#arrow)"/>
+        <use href="#lock" class="lock" transform="translate(1050,610)"/>
+        <text class="t-muted" x="840" y="598" font-size="10" text-anchor="start">model request</text>
+        <text class="t-muted" x="840" y="610" font-size="10" text-anchor="start">(/api/llm only)</text>
+
+        <!-- hospital origin -> hospital_desk node: loads the CONVERSATIONAL agent only -->
+        <path class="flow-hospital" d="M585,660 L460,250" marker-end="url(#arrow)"/>
+        <use href="#lock" class="lock" transform="translate(560,610)"/>
+        <text class="t-muted mono" x="290" y="590" font-size="10" text-anchor="start">GET manifest + network.json</text>
+        <text class="t-muted mono" x="290" y="603" font-size="10" text-anchor="start">CORS: Access-Control-Allow-Origin: *</text>
+        <text class="t-amber w600" x="290" y="617" font-size="10" text-anchor="start">consent asked before this fetch</text>
+
+        <!-- consent gate <-> hospital bridge: the real data path, via a hidden iframe -->
+        <path class="flow-bridge" d="M830,378 L560,790" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+        <use href="#lock" class="lock" transform="translate(678,610)"/>
+        <text class="t-amber w600 mono" x="565" y="595" font-size="9" text-anchor="start">ActionBridgeClient:</text>
+        <text class="t-amber w600 mono" x="565" y="606" font-size="9" text-anchor="start">connect &rarr; read_status &rarr; dispose</text>
+        <text class="t-muted" x="565" y="617" font-size="8.5" text-anchor="start">hidden iframe, postMessage &mdash; no server</text>
+
+        <!-- insurer origin -> insurer_desk node: loads the CONVERSATIONAL agent only -->
+        <path class="flow-insurer" d="M965,660 L650,370" marker-end="url(#arrow)"/>
+        <use href="#lock" class="lock" transform="translate(890,610)"/>
+
+        <!-- consent gate <-> insurer bridge: the real data path, via a hidden iframe -->
+        <path class="flow-bridge" d="M920,378 L940,790" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+        <use href="#lock" class="lock" transform="translate(931,610)"/>
+        <text class="t-amber w600 mono" x="760" y="595" font-size="9" text-anchor="start">ActionBridgeClient:</text>
+        <text class="t-amber w600 mono" x="760" y="606" font-size="9" text-anchor="start">connect &rarr; read_status &rarr; dispose</text>
+
+        <!-- ===================== origins row ===================== -->
+        <g class="n-origin-family">
+          <rect x="40" y="660" width="330" height="210" rx="16"/>
+          <text class="lbl-title mono w700" x="60" y="690" font-size="13">chhutti.vercel.app</text>
+          <text class="t-muted mono" x="60" y="718" font-size="10">/agent-manifest.json</text>
+          <text class="t-muted mono" x="60" y="736" font-size="10">/chhutti.network.json</text>
+          <text class="t-muted mono" x="60" y="754" font-size="10">/links.json</text>
+          <text class="t-amber mono w600" x="60" y="772" font-size="10">/api/llm</text>
+          <text class="t-muted mono" x="60" y="786" font-size="9">&#8627; provider key lives only here</text>
+          <text class="t-muted" x="60" y="818" font-size="9.5">the only origin with a model key.</text>
+          <text class="t-muted" x="60" y="832" font-size="9.5">the only entry submitted.</text>
+          <text class="t-muted" x="60" y="850" font-size="9.5">runs useful with both desks down &mdash;</text>
+          <text class="t-muted" x="60" y="862" font-size="9.5">sample cases ship bundled, not live.</text>
+        </g>
+
+        <g class="n-origin-hospital">
+          <rect x="420" y="660" width="330" height="210" rx="16"/>
+          <text class="lbl-title mono w700" x="440" y="690" font-size="12">shanti-hospital-desk.vercel.app</text>
+          <text class="t-muted mono" x="440" y="716" font-size="10">/agent-manifest.json</text>
+          <text class="t-muted mono" x="440" y="733" font-size="10">/hospital_desk.network.json</text>
+          <text class="t-muted mono" x="440" y="750" font-size="10">/data/hospital-cases.json</text>
+          <text class="t-muted" x="440" y="765" font-size="9">(invented &mdash; no diagnosis, no name)</text>
+          <g class="n-bridge">
+            <rect x="436" y="783" width="298" height="68" rx="8"/>
+            <text class="t-amber w600 mono" x="460" y="799" font-size="10">bridge.html &middot; static, no server</text>
+            <text class="t-muted mono" x="460" y="813" font-size="9">read_status(claim_no) &rarr; fixed schema</text>
+            <text class="t-muted mono" x="460" y="826" font-size="9">(claim_no, stage, timestamps&hellip;)</text>
+            <text class="t-amber mono" x="460" y="840" font-size="8.5">answers chhutti.vercel.app only</text>
+          </g>
+        </g>
+
+        <g class="n-origin-insurer">
+          <rect x="800" y="660" width="330" height="210" rx="16"/>
+          <text class="lbl-title mono w700" x="820" y="690" font-size="12">bharat-insure-desk.vercel.app</text>
+          <text class="t-muted mono" x="820" y="716" font-size="10">/agent-manifest.json</text>
+          <text class="t-muted mono" x="820" y="733" font-size="10">/insurer_desk.network.json</text>
+          <text class="t-muted mono" x="820" y="750" font-size="10">/data/insurer-cases.json</text>
+          <text class="t-muted" x="820" y="765" font-size="9">(invented &mdash; no diagnosis, no name)</text>
+          <g class="n-bridge">
+            <rect x="816" y="783" width="298" height="68" rx="8"/>
+            <text class="t-amber w600 mono" x="840" y="799" font-size="10">bridge.html &middot; static, no server</text>
+            <text class="t-muted mono" x="840" y="813" font-size="9">read_status(claim_no) &rarr; fixed schema</text>
+            <text class="t-muted mono" x="840" y="826" font-size="9">(claim_no, timestamps&hellip;)</text>
+            <text class="t-amber mono" x="840" y="840" font-size="8.5">answers chhutti.vercel.app only</text>
+          </g>
+        </g>
+
+        <!-- model provider -->
+        <line class="flow-family" x1="205" y1="870" x2="205" y2="906" marker-end="url(#arrow)"/>
+        <text class="t-muted" x="225" y="892" font-size="10" text-anchor="start">adds key server-side</text>
+        <g class="n-cloud">
+          <rect x="40" y="910" width="330" height="90" rx="16"/>
+          <text class="lbl-title w700" x="205" y="938" text-anchor="middle" font-size="13">Model provider</text>
+          <text class="lbl-sub mono" x="205" y="956" text-anchor="middle">OpenRouter / Otari &middot; BYOK-compatible</text>
+          <text class="t-muted" x="205" y="978" text-anchor="middle" font-size="9.5">receives: the question text, and whatever</text>
+          <text class="t-muted" x="205" y="991" text-anchor="middle" font-size="9.5">a desk's own agent discusses &mdash; never a bridge reply</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>The model (<b>chhutti</b>, <b>hospital_desk</b>, <b>insurer_desk</b>) only ever reads a question and phrases an answer, or has a free-text side conversation. The <b>referee</b> is plain code &mdash; it asks the visitor once, by name, before it connects to either desk, then calls each desk's <b>bridge.html</b> through a hidden iframe (the runtime's own <code>ActionBridgeClient</code>, not a server it had to build). Each desk's own front agent gets the same <code>read_status</code> handler locally, so it can answer a status question itself. Scroll sideways on narrow screens; the diagram is drawn at a fixed width so its labels stay legible.</figcaption>
+  </figure>
+
+  <div class="legend">
+    <span class="ln"><span class="sw" style="background:var(--family)"></span>Family site &middot; chhutti</span>
+    <span class="ln"><span class="sw" style="background:var(--hospital)"></span>Hospital desk</span>
+    <span class="ln"><span class="sw" style="background:var(--insurer)"></span>Insurer desk</span>
+    <span class="ln"><span class="sw" style="background:var(--referee)"></span>Referee &middot; deterministic, no model</span>
+    <span class="ln"><span class="sw" style="background:var(--amber)"></span>Bridge &middot; hidden iframe, fixed schema</span>
+    <span class="ln"><span class="key" style="border-color:var(--ink)"></span>primary flow, in the browser</span>
+    <span class="ln"><span class="key" style="border-color:var(--amber)"></span>bridge call via iframe + postMessage</span>
+    <span class="ln"><span class="key" style="border-color:var(--muted);border-top-style:dashed"></span>shared model router</span>
+    <span class="ln"><span class="key" style="border-color:var(--hospital);border-top-style:dashed"></span>text-only side channel</span>
+    <span class="ln">&#128274; CORS + visitor consent crossing</span>
+  </div>
+
+  <h2>Where each boundary meets a Stage&nbsp;1 conformance check</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Boundary in the diagram</th><th>Check</th><th>What it proves</th></tr></thead>
+      <tbody>
+        <tr><td>Origin &rarr; browser, loading each desk's conversational agent</td><td class="code">M2 / N2</td><td>Manifest and network files are readable cross-origin with <span class="mono">Access-Control-Allow-Origin: *</span></td></tr>
+        <tr><td>Browser asks before either desk's text-only agent loads</td><td class="code">P5</td><td>The runtime names the external origin and purpose before contact</td></tr>
+        <tr><td>Chhutti's own consent prompt, before either bridge connects</td><td class="code">hand-built &mdash; no check code</td><td>The runtime's card doesn't cover a site action calling <span class="mono">ActionBridgeClient</span> directly, so Chhutti guarantees it itself: names both, a &ldquo;No&rdquo; stops both</td></tr>
+        <tr><td>Referee &rarr; each desk's <span class="mono">bridge.html</span> (amber, via iframe)</td><td class="code">checked by <span class="mono">check_partner.mjs</span></td><td>A fixed, named schema per desk limits the <i>answer</i>; the case file itself was always public either way</td></tr>
+        <tr><td>Referee as a registered site action</td><td class="code">N10 / P3</td><td>The network has a grounded capability the model actually calls, not just lists</td></tr>
+        <tr><td>Shared router &rarr; family origin's <span class="mono">/api/llm</span></td><td class="code">M4 / F1 / P6</td><td>The key lives in one server-side path, built Day 2, and never in a published file</td></tr>
+        <tr><td>No send action exists anywhere</td><td class="code">P4 &rarr; INFO</td><td>Nothing the visitor triggers is ever sent on their behalf; the complaint is copied, not sent</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>CHHUTTI_SPEC.md v1.2 &sect;3 &middot; 25 Dec 2026 &middot; Shanti Hospital and BharatInsure are invented &middot; no real hospital, insurer or patient is involved</footer>
+</main>

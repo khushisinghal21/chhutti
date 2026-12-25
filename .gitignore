@@ -1,0 +1,8 @@
+node_modules/
+.vercel/
+.env*
+*.log
+.DS_Store
+CHHUTTI_NOTES.md
+CHHUTTI_FIXES.md
+CHHUTTI_FIXES_2.md
