@@ -1,0 +1,82 @@
+{
+  "brand": "Chhutti",
+  "networks": [
+    {
+      "name": "chhutti",
+      "front_man": "chhutti",
+      "hocon": "./chhutti.network.json",
+      "description": "Tells a patient's family who is holding up a cashless hospital discharge, and why.",
+      "tags": [
+        "agentified-website",
+        "healthcare",
+        "india"
+      ],
+      "sample_queries": [
+        "Papa ki chhutti kab hogi?",
+        "Why hasn't the insurer approved the discharge yet?",
+        "What does pre-authorisation mean?",
+        "Draft a complaint about claim CH-1042"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "/api/llm",
+    "mock": false,
+    "publisher_funded": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://shanti-hospital-desk.vercel.app",
+    "https://bharat-insure-desk.vercel.app"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Chhutti calls only the two desk sites in allowed_peers, and only after the visitor agrees on the consent card."
+  },
+  "agent_mcp": {
+    "protocol": "chhutti-agent-mcp/v1",
+    "network": "chhutti",
+    "front_man": "chhutti",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1C6E5C"
+  },
+  "linking": {
+    "protocol": "chhutti-link/v1",
+    "exports": [
+      {
+        "network": "chhutti",
+        "front_man": "chhutti",
+        "aliases": [
+          "chhutti"
+        ],
+        "url": "chhutti"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "compute_turn",
+      "draft_complaint",
+      "glossary"
+    ]
+  }
+}

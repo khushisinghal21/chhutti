@@ -1,0 +1,17 @@
+{
+  "protocol": "chhutti-link/v1",
+  "exports": [
+    {
+      "network": "chhutti",
+      "front_man": "chhutti",
+      "aliases": [
+        "chhutti"
+      ],
+      "url": "chhutti"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

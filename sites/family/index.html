@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chhutti</title>
+    <meta name="description" content="Tells a patient's family who is holding up a cashless hospital discharge, and why.">
+    <link rel="stylesheet" href="assistant.css">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="page-header">
+      <h1>Chhutti</h1>
+      <p class="tagline">Who is holding up the discharge, and why &mdash; your family's own agent, asking both sides.</p>
+    </header>
+
+    <p class="invented-banner">
+      Shanti Hospital and BharatInsure are invented. No real hospital, insurer or patient
+      is involved. Sample data only.
+    </p>
+
+    <!--
+      Timeline mounts here in Task 7. For now this is a placeholder so the page has
+      somewhere for the assistant's answer to land besides the chat transcript.
+    -->
+    <main id="timeline-placeholder">
+      <p>The timeline (whose turn it is, the clock, the reason) renders here once Task 7
+        is built. For now, ask the assistant below for a claim number.</p>
+    </main>
+
+    <!-- Paste of templates/assistant-section.html, filled in for Chhutti. -->
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Chhutti</h2>
+      <p>Give a claim number and Chhutti tells you whose turn it is, and why &mdash; or
+        asks either desk a question, or drafts a complaint for you to send yourself.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider
+        you choose in the settings below. You confirm anything that cannot be undone
+        before it happens &mdash; though Chhutti has no action that sends anything on
+        your behalf.</p>
+      <p id="assistant-status" role="status">Connecting the assistant&hellip; If this
+        message stays, the assistant could not load. You can still read this page.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p>Built for the Open Agentic Web Challenge. Not affiliated with IRDAI, any
+        hospital, or any insurer. The three-hour discharge rule is real &mdash; Master
+        Circular on Health Insurance Business, 2024, Chapter I, paragraph 16.</p>
+    </footer>
+  </body>
+</html>
