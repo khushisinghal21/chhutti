@@ -186,7 +186,19 @@ function buildClock(name, startedAt, durationMs, now) {
   return { name, startedAt, deadlineAt, msLeft: deadlineAt - now, breached: now > deadlineAt };
 }
 
+// A clock that has started and not yet breached is the "running normally" state
+// (rules 2, 6, 9's non-breached branch -- the only shapes where this is ever true: a
+// clock that hasn't started yet, like rule 8's, or has no clock at all, like rules 4,
+// 5 and 7, is a different situation and gets no such sentence; a breached clock
+// already states plainly that the deadline has passed, which is NOT reassuring).
+// Stated once here, not duplicated at each rule's own call site, so a worried family
+// reading an ordinary in-progress case (CHHUTTI_SPEC.md v1.5 S3.4, plan Task 9 Step 3 --
+// e.g. CH-1023) is told plainly that nothing has gone wrong yet, not just whose turn it
+// is with no further context.
+const RUNNING_NORMALLY_SENTENCE = 'This is normal: the clock is running as expected, and nothing has gone wrong yet.';
+
 function result({ ruleId, stage, turn, clock, disagreement, because, missing, askWhom }) {
+  const runningNormally = !!clock && clock.startedAt !== null && !clock.breached;
   return {
     // Which of the 10 rules in CHHUTTI_SPEC.md v1.5 S3.4 produced this result. Added
     // so a caller (specifically, the Hindi/Hinglish localization in sites/family/
@@ -201,7 +213,7 @@ function result({ ruleId, stage, turn, clock, disagreement, because, missing, as
     turn,
     clock: clock ?? null,
     disagreement: disagreement ?? [],
-    because,
+    because: runningNormally ? [...because, RUNNING_NORMALLY_SENTENCE] : because,
     missing: missing ?? null,
     askWhom: askWhom ?? null,
   };

@@ -226,6 +226,21 @@ export function clockSentence(locale, clock) {
  * reads two already-public fields, it does not re-decide anything decideTurn didn't
  * already decide (its own rule 5 is what guarantees exactly one of these is set).
  */
+// Matches referee.mjs's own RUNNING_NORMALLY_SENTENCE condition exactly (a clock that
+// has started and not breached -- rules 2, 6 and 9's non-breached branch): a worried
+// family reading an ordinary in-progress case is told plainly that nothing has gone
+// wrong yet, in Hindi/Hinglish too, not only in the English decideTurn already states
+// (plan Task 9 Step 3).
+function runningNormally(clock) {
+  return !!clock && clock.startedAt !== null && clock.startedAt !== undefined && !clock.breached;
+}
+
+function runningNormallySentence(locale) {
+  return locale === "hi"
+    ? "यह सामान्य है: घड़ी ठीक समय पर चल रही है, और अभी तक कुछ भी गलत नहीं हुआ है।"
+    : "Yeh normal hai: clock theek samay par chal rahi hai, aur abhi tak kuch bhi galat nahi hua hai.";
+}
+
 function hospitalReportedSent(sources) {
   const hospitalSource = sources?.find((s) => s.who === "hospital");
   return !!hospitalSource?.said && hospitalSource.said.discharge_request_sent_at !== "";
@@ -261,16 +276,14 @@ const BECAUSE_BUILDERS = {
     };
   },
 
-  admission_open(locale) {
+  admission_open(locale, ctx) {
     if (locale === "en") return null;
-    return {
-      because:
-        locale === "hi"
-          ? ["हॉस्पिटल ने इस भर्ती के लिए प्री-ऑथराइज़ेशन माँगा है।", "इंश्योरेंस कंपनी ने अभी तक इस पर फ़ैसला नहीं लिया है, इसलिए अभी इंश्योरेंस कंपनी की बारी है।"]
-          : ["Hospital ne is admission ke liye pre-authorisation maanga hai.", "Insurance company ne abhi tak isme decide nahi kiya hai, isliye abhi insurance company ki baari hai."],
-      missing: null,
-      askWhom: null,
-    };
+    const because =
+      locale === "hi"
+        ? ["हॉस्पिटल ने इस भर्ती के लिए प्री-ऑथराइज़ेशन माँगा है।", "इंश्योरेंस कंपनी ने अभी तक इस पर फ़ैसला नहीं लिया है, इसलिए अभी इंश्योरेंस कंपनी की बारी है।"]
+        : ["Hospital ne is admission ke liye pre-authorisation maanga hai.", "Insurance company ne abhi tak isme decide nahi kiya hai, isliye abhi insurance company ki baari hai."];
+    if (runningNormally(ctx.clock)) because.push(runningNormallySentence(locale));
+    return { because, missing: null, askWhom: null };
   },
 
   cleared(locale) {
@@ -342,6 +355,7 @@ const BECAUSE_BUILDERS = {
           : `Teen ghante wali discharge clock tab shuru hui jab insurance company ko request mili, yaani ${startedAt} ko, aur yeh ${endsAt} ko khatam hogi.`
       );
     }
+    if (runningNormally(ctx.clock)) base.push(runningNormallySentence(locale));
     return { because: base, missing: null, askWhom: null };
   },
 
@@ -372,22 +386,16 @@ const BECAUSE_BUILDERS = {
   insurer_processing(locale, ctx) {
     if (locale === "en") return null;
     const breached = !!ctx.clock?.breached;
-    if (locale === "hi") {
-      return {
-        because: breached
+    const because =
+      locale === "hi"
+        ? breached
           ? ["इंश्योरेंस कंपनी को हॉस्पिटल की डिस्चार्ज रिक्वेस्ट मिल चुकी है।", "अभी इंश्योरेंस कंपनी की बारी है, और तीन घंटे की घड़ी पहले ही ख़त्म हो चुकी है।"]
-          : ["इंश्योरेंस कंपनी को हॉस्पिटल की डिस्चार्ज रिक्वेस्ट मिल चुकी है।", "तीन घंटे की घड़ी ख़त्म होने से पहले जवाब देना अभी इंश्योरेंस कंपनी की बारी है।"],
-        missing: null,
-        askWhom: null,
-      };
-    }
-    return {
-      because: breached
-        ? ["Insurance company ko hospital ki discharge request mil chuki hai.", "Abhi insurance company ki baari hai, aur teen ghante ki clock pehle hi khatam ho chuki hai."]
-        : ["Insurance company ko hospital ki discharge request mil chuki hai.", "Teen ghante ki clock khatam hone se pehle jawab dena abhi insurance company ki baari hai."],
-      missing: null,
-      askWhom: null,
-    };
+          : ["इंश्योरेंस कंपनी को हॉस्पिटल की डिस्चार्ज रिक्वेस्ट मिल चुकी है।", "तीन घंटे की घड़ी ख़त्म होने से पहले जवाब देना अभी इंश्योरेंस कंपनी की बारी है।"]
+        : breached
+          ? ["Insurance company ko hospital ki discharge request mil chuki hai.", "Abhi insurance company ki baari hai, aur teen ghante ki clock pehle hi khatam ho chuki hai."]
+          : ["Insurance company ko hospital ki discharge request mil chuki hai.", "Teen ghante ki clock khatam hone se pehle jawab dena abhi insurance company ki baari hai."];
+    if (runningNormally(ctx.clock)) because.push(runningNormallySentence(locale));
+    return { because, missing: null, askWhom: null };
   },
 
   fallback(locale) {
