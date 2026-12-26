@@ -1,8 +1,8 @@
 # Chhutti — spec and architecture
 
-**Version 1.5 · 25 December 2026 · for the Open Agentic Web Challenge (Cognizant AI Lab), due 11 January 2027, 21:30 IST (8:00 am Pacific)**
+**Version 1.6 · 26 December 2026 · for the Open Agentic Web Challenge (Cognizant AI Lab), due 11 January 2027, 21:30 IST (8:00 am Pacific)**
 
-> Changes are listed at the bottom under **Changelog**. v1.5 fixes a real bug caught by running all 8 sample cases through the actual desk code rather than hand-made inputs — the two desks sent inconsistent, partly-optional reply shapes that `decideTurn` rejected outright — by introducing one wire format both desks follow and a `normaliseReply` translation layer; switches the sample data from fixed calendar dates to minutes-before-the-visit, so a demo case never goes stale; copies the referee into the family site itself, since Vercel only ever publishes `sites/family/`; and hardens the model proxy's spending guard. v1.4 made the India rules a single data file, fixed two untrue referee sentences, added a fourth evaluation arm, and tightened the competitive framing and scope. v1.3 corrected the bridge *transport* a second time and added judge-alignment wording that v1.4 removed (the underlying features stayed). v1.2 corrected it once already; v1.1 removed `sly_data` and first reordered the referee's rules.
+> Changes are listed at the bottom under **Changelog**. v1.6 adds a three-way language toggle (English, Hindi, Hinglish) over a new `ruleId`-driven localizer, detailed in the new §3.10. v1.5 fixes a real bug caught by running all 8 sample cases through the actual desk code rather than hand-made inputs — the two desks sent inconsistent, partly-optional reply shapes that `decideTurn` rejected outright — by introducing one wire format both desks follow and a `normaliseReply` translation layer; switches the sample data from fixed calendar dates to minutes-before-the-visit, so a demo case never goes stale; copies the referee into the family site itself, since Vercel only ever publishes `sites/family/`; and hardens the model proxy's spending guard. v1.4 made the India rules a single data file, fixed two untrue referee sentences, added a fourth evaluation arm, and tightened the competitive framing and scope. v1.3 corrected the bridge *transport* a second time and added judge-alignment wording that v1.4 removed (the underlying features stayed). v1.2 corrected it once already; v1.1 removed `sly_data` and first reordered the referee's rules.
 >
 > **Domain:** `chhutti.vercel.app` is confirmed available and has been reserved as an empty Vercel project. It has not been deployed to. Both desks' `callerOrigins` already name it (not a temporary preview domain), so nothing needs to change there once a deploy happens.
 
@@ -226,6 +226,14 @@ Because only the family site is submitted (§3.2):
 - A separate, clearly-labelled **"ask live"** path does make the real cross-origin bridge calls, and is expected to degrade honestly (§3.4, rule 1) when a desk is slow or down.
 - `check_site.mjs` is run, and must pass, against the family site alone.
 
+### 3.10 Language — English, Hindi, and Hinglish
+
+The family site offers three locales through one visible toggle, defaulting to the browser's own language (`hi*` → Hindi; anything else → English). English is never regenerated: it is `decideTurn`'s and `computeTurn`'s own `because`/`missing`/`askWhom` strings, rendered verbatim, since that text is already tested as the ground truth (§3.4).
+
+Hindi and Hinglish (Hindi in Latin script) are **reconstructed, not retranslated** — a dedicated localizer dispatches on `decideTurn`'s own `ruleId` (added for exactly this purpose: some outcomes, e.g. rule 6 "waiting on the hospital" before its clock starts vs. rule 8 "surprise", are otherwise identical in shape) plus the same already-public facts the English sentence was built from (which side is silent, which side's field is populated for a conflict's direction, the clock's start/end/breach). This keeps the non-English copy from silently drifting away from what the referee actually decided, which a word-for-word retranslation of the English sentence would risk.
+
+Both non-English locales ship as a **draft pending a native Hindi speaker's review** — the same status `rules/in.json`'s `complaint.hi` already carries, and for the same reason: a hackathon team's own machine-written Hindi should not be presented as final to a family under real stress. The page says so itself, next to the toggle, whenever Hindi or Hinglish is selected.
+
 ---
 
 ## 4. Stage 1 conformance — the pass/fail gate
@@ -316,7 +324,13 @@ The diagnosis-refusal demo and the complaint draft move to the written descripti
 
 ## Changelog
 
-**v1.5 (this version), caught by running the real desk code, not hand-made inputs:**
+**v1.6 (this version), the language toggle (plan Task 8):**
+- Added `ruleId` to `decideTurn`'s result (one of the 10 rules, or `fallback`) — additive only, confirmed with the full test sweep (45/45) and a resync of `sites/family/referee/` — so a UI-layer localizer can tell apart outcomes that are otherwise identical in shape without re-deriving the referee's own decision logic.
+- Added `sites/family/translations.js`, `sites/family/i18n.js`, and a visible toggle: English passes `decideTurn`'s own strings straight through; Hindi and Hinglish (Hindi in Latin script — grown from the originally-planned Hindi/English pair) are reconstructed per `ruleId` from the same underlying facts, never a word-for-word retranslation (§3.10).
+- Marked Hindi and Hinglish as a draft pending native-speaker review, on the page itself, the same way `rules/in.json`'s `complaint.hi` already is.
+- Verified phone-first at 390px with a real headless-Chrome check (no Playwright) across all three locales and 5 of the 8 sample cases, and re-verified the one-click `?mock=1` demo with the model and both desk origins unreachable.
+
+**v1.5, caught by running the real desk code, not hand-made inputs:**
 - Fixed a real bug: both desks' replies had inconsistent, partly-optional shapes (the insurer sent a `stage` field `decideTurn` never expected; the hospital omitted null fields instead of sending `""`/`"none"`), which made every one of the 8 sample cases throw. Introduced one wire format both desks follow and `normaliseReply` as the pure translation layer into `decideTurn`'s own format; `decideTurn` itself is unchanged and stays exactly as strict.
 - Switched both desks' sample data from fixed calendar dates to minutes-before-the-visit, so a demo case's clock state never drifts with real time; confirmed identical verdicts across 25 December 2026, 12 January 2027, and 19 January 2027 by actually running the pipeline, not by assertion.
 - Added `scripts/copy-referee.mjs` and its `--check` mode: the referee now ships inside `sites/family/referee/`, since Vercel only publishes `sites/family/` and a browser cannot fetch a file outside the site it loaded.

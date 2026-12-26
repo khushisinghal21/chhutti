@@ -1,7 +1,9 @@
 /* Chhutti's own page chrome, plus the timeline (Task 7) -- the one place a verdict is
    ever shown, whether it came from "Try a sample case" or a live question through the
    chat below it. assistant.css (copied unchanged from the skill's templates) styles
-   the assistant section itself. Hindi, and the phone-first pass, are Task 8. */
+   the assistant section itself. Hindi/Hinglish and the phone-first pass are Task 8:
+   the language toggle and its draft notice below, and every rule from here down
+   checked at 390px (no horizontal scroll, nothing clipped, touch targets big enough). */
 
 :root {
   --ink: #16231d;
@@ -45,6 +47,41 @@ body {
 .tagline {
   margin: 0;
   color: var(--muted);
+}
+
+.language-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.language-toggle label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.language-toggle select {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 14px;
+  min-height: 36px;
+}
+
+.translation-draft-notice {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12.5px;
 }
 
 .invented-banner {

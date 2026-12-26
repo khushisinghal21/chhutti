@@ -48,6 +48,7 @@ function decide(hospitalArg, insurerArg, now, rulesArg = RULES) {
 test('rule 1: a silent desk means unclear, with no clock', () => {
   const silentHospital = decide({ silent: true }, insurer(), NOW);
   assert.equal(silentHospital.turn, 'unclear');
+  assert.equal(silentHospital.ruleId, 'silent');
   assert.equal(silentHospital.clock, null);
   assert.ok(silentHospital.because.some((s) => s.includes('hospital')));
   assert.ok(silentHospital.missing);
@@ -56,6 +57,7 @@ test('rule 1: a silent desk means unclear, with no clock', () => {
 
   const silentInsurer = decide(hospital(), { silent: true }, NOW);
   assert.equal(silentInsurer.turn, 'unclear');
+  assert.equal(silentInsurer.ruleId, 'silent');
   assert.equal(silentInsurer.clock, null);
   assert.ok(silentInsurer.because.some((s) => s.includes('insurer')));
   assert.ok(silentInsurer.missing);
@@ -63,6 +65,7 @@ test('rule 1: a silent desk means unclear, with no clock', () => {
 
   const bothSilent = decide({ silent: true }, { silent: true }, NOW);
   assert.equal(bothSilent.turn, 'unclear');
+  assert.equal(bothSilent.ruleId, 'silent');
   assert.equal(bothSilent.stage, null);
   assert.ok(bothSilent.because.some((s) => s.toLowerCase().includes('neither')));
 });
@@ -80,6 +83,7 @@ test('rule 2: admission stage with preauth undecided -> insurer turn, pre-author
     NOW
   );
   assert.equal(out.turn, 'insurer');
+  assert.equal(out.ruleId, 'admission_open');
   assert.equal(out.clock.name, 'pre-authorisation');
   assert.equal(out.clock.startedAt, requestedAt);
   assert.equal(out.clock.deadlineAt, requestedAt + HOUR);
@@ -108,6 +112,7 @@ test('rule 3: discharge authorised and patient released -> stage cleared, turn n
     NOW
   );
   assert.equal(out.stage, 'cleared');
+  assert.equal(out.ruleId, 'cleared');
   assert.equal(out.turn, 'nobody');
   assert.equal(out.clock, null);
   assert.deepEqual(out.disagreement, []);
@@ -124,6 +129,7 @@ test('rule 4: discharge authorised but patient not released -> hospital turn', (
     NOW
   );
   assert.equal(out.turn, 'hospital');
+  assert.equal(out.ruleId, 'authorised_not_released');
   assert.equal(out.clock, null);
   assert.ok(out.because.length > 0);
 });
@@ -139,6 +145,7 @@ test('rule 5: exactly one of sent/received set (either direction) -> unclear, di
     NOW
   );
   assert.equal(hospitalSentOnly.turn, 'unclear');
+  assert.equal(hospitalSentOnly.ruleId, 'conflict');
   assert.deepEqual(hospitalSentOnly.disagreement, [
     'hospital.discharge_request_sent_at',
     'insurer.discharge_request_received_at',
@@ -153,6 +160,7 @@ test('rule 5: exactly one of sent/received set (either direction) -> unclear, di
     NOW
   );
   assert.equal(insurerReceivedOnly.turn, 'unclear');
+  assert.equal(insurerReceivedOnly.ruleId, 'conflict');
   assert.deepEqual(insurerReceivedOnly.disagreement, [
     'hospital.discharge_request_sent_at',
     'insurer.discharge_request_received_at',
@@ -175,6 +183,7 @@ test('rule 6: insurer waiting on hospital_document -> hospital turn, clock still
     NOW
   );
   assert.equal(out.turn, 'hospital');
+  assert.equal(out.ruleId, 'waiting_hospital');
   assert.equal(out.clock.name, 'discharge');
   assert.equal(out.clock.startedAt, receivedAt);
   assert.equal(out.clock.deadlineAt, receivedAt + 3 * HOUR);
@@ -195,6 +204,7 @@ test('rule 6: insurer waiting on hospital_document -> hospital turn, clock still
     NOW
   );
   assert.equal(noReceivedAt.turn, 'hospital');
+  assert.equal(noReceivedAt.ruleId, 'waiting_hospital');
   assert.deepEqual(noReceivedAt.clock, {
     name: 'discharge',
     startedAt: null,
@@ -215,6 +225,7 @@ test('rule 7: insurer waiting on family_document -> family turn', () => {
     NOW
   );
   assert.equal(out.turn, 'family');
+  assert.equal(out.ruleId, 'waiting_family');
   assert.equal(out.clock, null);
   assert.ok(out.because.length > 0);
 });
@@ -230,6 +241,7 @@ test('rule 8: no discharge request sent or received yet -> hospital turn, clock 
     NOW
   );
   assert.equal(out.turn, 'hospital');
+  assert.equal(out.ruleId, 'surprise');
   assert.deepEqual(out.clock, {
     name: 'discharge',
     startedAt: null,
@@ -254,6 +266,7 @@ test('rule 9: insurer has received the discharge request -> insurer turn, 3h clo
     NOW
   );
   assert.equal(out.turn, 'insurer');
+  assert.equal(out.ruleId, 'insurer_processing');
   assert.equal(out.clock.name, 'discharge');
   assert.equal(out.clock.startedAt, receivedAt);
   assert.equal(out.clock.deadlineAt, receivedAt + 3 * HOUR);
@@ -271,6 +284,7 @@ test('rule 9: insurer has received the discharge request -> insurer turn, 3h clo
     NOW
   );
   assert.equal(breachedOut.turn, 'insurer');
+  assert.equal(breachedOut.ruleId, 'insurer_processing');
   assert.equal(breachedOut.clock.breached, true);
   assert.ok(breachedOut.clock.msLeft < 0);
   const breachedText = breachedOut.because.join(' ').toLowerCase();
@@ -293,6 +307,7 @@ test('rule 9: insurer has received the discharge request -> insurer turn, 3h clo
 test('rule 10: anything else -> unclear (defensive fallback)', () => {
   const out = buildFallbackUnclear(hospital({ stage: 'limbo' }));
   assert.equal(out.turn, 'unclear');
+  assert.equal(out.ruleId, 'fallback');
   assert.equal(out.stage, 'limbo');
   assert.equal(out.clock, null);
   assert.deepEqual(out.disagreement, []);

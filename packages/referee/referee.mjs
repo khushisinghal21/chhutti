@@ -186,8 +186,17 @@ function buildClock(name, startedAt, durationMs, now) {
   return { name, startedAt, deadlineAt, msLeft: deadlineAt - now, breached: now > deadlineAt };
 }
 
-function result({ stage, turn, clock, disagreement, because, missing, askWhom }) {
+function result({ ruleId, stage, turn, clock, disagreement, because, missing, askWhom }) {
   return {
+    // Which of the 10 rules in CHHUTTI_SPEC.md v1.5 S3.4 produced this result. Added
+    // so a caller (specifically, the Hindi/Hinglish localization in sites/family/
+    // translations.js) can reconstruct an equivalent-meaning sentence in another
+    // language without re-deriving which rule fired from the other fields -- in at
+    // least one real case (rule 6 with no document yet received, vs. rule 8) the
+    // rest of this shape is genuinely identical and cannot be told apart otherwise.
+    // Purely additive: nothing above reads or branches on it, so this does not loosen
+    // decideTurn's own strictness.
+    ruleId,
     stage: stage ?? null,
     turn,
     clock: clock ?? null,
@@ -221,6 +230,7 @@ function baseStage(hospital) {
 
 export function buildFallbackUnclear(hospital) {
   return result({
+    ruleId: 'fallback',
     stage: baseStage(hospital),
     turn: 'unclear',
     clock: null,
@@ -252,6 +262,7 @@ export function decideTurn({ hospital, insurer, now, rules }) {
     const both = silentSides.length === 2;
     const side = silentSides[0];
     return result({
+      ruleId: 'silent',
       stage: h.silent ? null : h.stage,
       turn: 'unclear',
       clock: null,
@@ -276,6 +287,7 @@ export function decideTurn({ hospital, insurer, now, rules }) {
   // Rule 2: pre-authorisation is still pending while the hospital is at admission.
   if (h.stage === 'admission' && i.preauth_decided_at === null) {
     return result({
+      ruleId: 'admission_open',
       stage: baseStage(h),
       turn: 'insurer',
       clock: buildClock('pre-authorisation', h.preauth_requested_at, preauthLimitMs, now),
@@ -289,6 +301,7 @@ export function decideTurn({ hospital, insurer, now, rules }) {
   // Rule 3: discharge authorised and the patient has been released — done.
   if (i.discharge_authorized_at !== null && h.released_at !== null) {
     return result({
+      ruleId: 'cleared',
       stage: 'cleared',
       turn: 'nobody',
       clock: null,
@@ -303,6 +316,7 @@ export function decideTurn({ hospital, insurer, now, rules }) {
   // Rule 4: discharge authorised, patient not released yet.
   if (i.discharge_authorized_at !== null && h.released_at === null) {
     return result({
+      ruleId: 'authorised_not_released',
       stage: baseStage(h),
       turn: 'hospital',
       clock: null,
@@ -337,6 +351,7 @@ export function decideTurn({ hospital, insurer, now, rules }) {
       ? "Ask the insurer to check for the hospital's discharge request."
       : 'Ask the hospital to confirm whether it sent the discharge request.';
     return result({
+      ruleId: 'conflict',
       stage: baseStage(h),
       turn: 'unclear',
       clock: null,
@@ -362,12 +377,13 @@ export function decideTurn({ hospital, insurer, now, rules }) {
         `The three-hour discharge clock began when the insurer received the request, at ${new Date(clock.startedAt).toISOString()}, and ends at ${new Date(clock.deadlineAt).toISOString()}.`
       );
     }
-    return result({ stage: baseStage(h), turn: 'hospital', clock, because });
+    return result({ ruleId: 'waiting_hospital', stage: baseStage(h), turn: 'hospital', clock, because });
   }
 
   // Rule 7: insurer is waiting on a document from the family.
   if (i.waiting_for === 'family_document') {
     return result({
+      ruleId: 'waiting_family',
       stage: baseStage(h),
       turn: 'family',
       clock: null,
@@ -381,6 +397,7 @@ export function decideTurn({ hospital, insurer, now, rules }) {
   // Rule 8: neither side has even started the discharge conversation.
   if (!sentSet && !receivedSet) {
     return result({
+      ruleId: 'surprise',
       stage: baseStage(h),
       turn: 'hospital',
       clock: { name: 'discharge', startedAt: null, deadlineAt: null, msLeft: null, breached: false },
@@ -404,7 +421,7 @@ export function decideTurn({ hospital, insurer, now, rules }) {
         ? "It is the insurer's turn, and the three-hour clock has already run out."
         : "It is the insurer's turn to respond before the three-hour clock runs out."
     );
-    return result({ stage: baseStage(h), turn: 'insurer', clock, because });
+    return result({ ruleId: 'insurer_processing', stage: baseStage(h), turn: 'insurer', clock, because });
   }
 
   // Rule 10: anything else.

@@ -13,7 +13,24 @@
   <body>
     <header class="page-header">
       <h1>Chhutti</h1>
-      <p class="tagline">Who is holding up the discharge, and why &mdash; your family's own agent, asking both sides.</p>
+      <p class="tagline" id="page-tagline">Who's holding up the discharge, and why &mdash; your family's own agent, asking both sides.</p>
+      <!--
+        Task 8: Hindi and Hinglish, alongside English. i18n.js tracks which is current;
+        app.js re-renders this toggle's labelled strings on change. The because/missing/
+        askWhom sentences, this tagline, and everything below are the copy that needs a
+        native Hindi speaker's review before shipping -- see translations.js's own
+        header comment and translationsReviewStatus. #translation-draft-notice says so
+        on the page itself whenever Hindi or Hinglish is showing.
+      -->
+      <div class="language-toggle">
+        <label for="language-select">Language / भाषा</label>
+        <select id="language-select">
+          <option value="en">English</option>
+          <option value="hi">हिंदी</option>
+          <option value="hi-Latn">Hinglish</option>
+        </select>
+      </div>
+      <p class="translation-draft-notice" id="translation-draft-notice" hidden></p>
     </header>
 
     <p class="invented-banner">
@@ -29,7 +46,7 @@
     -->
     <main id="timeline-main">
       <div class="sample-case-picker">
-        <label for="sample-case-picker">Try a sample case</label>
+        <label for="sample-case-picker" id="sample-case-label">Try a sample case</label>
         <select id="sample-case-picker"></select>
         <button id="try-sample-case" type="button">Show this case</button>
         <span id="sample-case-status" role="status"></span>
