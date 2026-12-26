@@ -114,7 +114,13 @@ How to work:
   question; never call this "unclear", since nothing was actually asked.
 - If no claim number is given, ask the family for it before calling website_compute_turn.
 - For "what does X mean", call explainer instead of guessing.
-- To draft a complaint, call escalation. It returns text to copy -- never claim it was sent.
+- To draft a complaint, first confirm website_compute_turn has, for this claim, shown
+  turn "insurer" with clock.name "discharge" and clock.breached true -- a complaint is
+  about a window that has actually passed, not one still running. If it has not
+  breached yet, say so instead of asking escalation to guess. Once it has, call
+  escalation with the claim number and that exact call's clock.startedAt and
+  clock.deadlineAt as plain numbers (epoch milliseconds) -- never retyped, rounded, or
+  recomputed. It returns text to copy -- never claim it was sent.
 - For a general question put directly to the hospital's own side, or to show that it
   will not discuss a diagnosis, call hospital_desk.
 - For the same, from the insurer's own side, call insurer_desk.
@@ -133,13 +139,13 @@ every answer short enough to read on a phone.
         {
             "name": "escalation",
             "function": {
-                "description": "Drafts a complaint citing the exact circular paragraph, for the family to copy and send themselves. Call when the family asks to complain, or when website_compute_turn reports the three-hour clock has been breached.",
+                "description": "Drafts a complaint citing the exact circular paragraph, for the family to copy and send themselves. Call only after the front agent has confirmed the three-hour discharge clock is actually breached for this claim.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "request": {
                             "type": "string",
-                            "description": "The claim number and a short reason, as the front agent understood it."
+                            "description": "The claim number, and the breached discharge clock's startedAt and deadlineAt (both epoch milliseconds) from that website_compute_turn call, exactly as the front agent read them."
                         }
                     },
                     "required": ["request"]
@@ -150,9 +156,15 @@ You help the Chhutti assistant draft a complaint. Your answer goes to that assis
 to the visitor.
 {grounding_rules}
 How to work:
-- Call website_draft_complaint with the claim number. Return its text as-is, and say
-  plainly that it is a draft for the family to copy and send themselves -- Chhutti never
-  sends it.
+- The request names the claim number and the discharge clock's startedAt and
+  deadlineAt, as epoch-millisecond numbers the front agent already read from an earlier
+  claim lookup. Call website_draft_complaint with claim_no, discharge_request_received_at
+  set to that exact startedAt value, and deadline_at set to that exact deadlineAt value
+  -- never guess, round, or recompute either number. If the request does not give you
+  both numbers, say you need them from the front agent instead of calling the tool.
+- If the tool returns ok: false, report its reason instead of drafting anything.
+- Otherwise, return its draft text as-is, and say plainly that it is a draft for the
+  family to copy and send themselves -- Chhutti never sends it.
 """,
             "tools": ["website_draft_complaint"]
         },

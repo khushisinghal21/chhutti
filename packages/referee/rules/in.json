@@ -37,8 +37,9 @@
       "breach_consequence": "If there is any delay beyond three hours, the additional amount if any charged by the hospital shall be borne by the insurer from shareholder's fund."
     }
   },
+  "complaint_note": "{citation} is not hand-typed here -- sites/family/complaint.js builds it from this same file's rules.discharge_authorization.circular/text/breach_consequence, so the circular's wording lives in exactly one place (plan Task 10 Step 1). A template that quoted the circular itself would be a second, separately-maintained copy of that text.",
   "complaint": {
-    "en": "Subject: Delay beyond the three-hour discharge window -- claim {claim_no}\n\nUnder the Master Circular on Health Insurance Business, 2024 (IRDAI, Chapter I, paragraph 16): \"Insurer shall grant final authorization within three hours of the receipt of discharge authorization request from the hospital... If there is any delay beyond three hours, the additional amount if any charged by the hospital shall be borne by the insurer from shareholder's fund.\"\n\nClaim {claim_no} has exceeded this three-hour window. I am asking the insurer to grant final authorization immediately and to confirm, in writing, that any additional hospital charge arising from this delay will be borne by the insurer from its shareholder's fund, as paragraph 16(b) requires.",
+    "en": "Subject: Delay beyond the three-hour discharge window -- claim {claim_no}\n\n{citation}\n\nThe insurer received the hospital's discharge authorization request for claim {claim_no} at {received_at}. The three-hour window required by this paragraph ended at {deadline_at}, and it has now been exceeded. I am asking the insurer to grant final authorization immediately and to confirm, in writing, that any additional hospital charge arising from this delay will be borne by the insurer from its shareholder's fund, as required above.",
     "hi": "PENDING: needs a native Hindi speaker's review before use (see CHHUTTI_NOTES.md) -- not machine-translated and shipped without a human checking it first. Task 8/10."
   }
 }

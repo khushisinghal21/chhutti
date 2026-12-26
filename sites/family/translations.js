@@ -96,6 +96,9 @@ export const UI_STRINGS = {
     clockNotStarted: (name) => `${name} has not started yet.`,
     clockBreached: (name, duration) => `${name} ran out ${duration} ago.`,
     clockRunning: (name, duration) => `${name} has ${duration} left.`,
+    complaintHeading: "Complaint draft",
+    complaintCopyButton: "Copy",
+    complaintCopiedStatus: "Copied.",
   },
   hi: {
     pageTagline: "डिस्चार्ज में देरी किसकी वजह से है, और क्यों — यह परिवार का अपना एजेंट है, जो दोनों तरफ़ से पूछता है।",
@@ -144,6 +147,9 @@ export const UI_STRINGS = {
     clockNotStarted: (name) => `${name} अभी शुरू नहीं हुई है।`,
     clockBreached: (name, duration) => `${name} की तय समय-सीमा ${duration} पहले ख़त्म हो चुकी है।`,
     clockRunning: (name, duration) => `${name} में अभी ${duration} बाकी हैं।`,
+    complaintHeading: "शिकायत का ड्राफ़्ट",
+    complaintCopyButton: "कॉपी करें",
+    complaintCopiedStatus: "कॉपी हो गया।",
   },
   "hi-Latn": {
     pageTagline: "Discharge mein deri kiski wajah se hai, aur kyun — yeh family ka apna agent hai, jo dono taraf se poochta hai.",
@@ -192,6 +198,9 @@ export const UI_STRINGS = {
     clockNotStarted: (name) => `${name} abhi shuru nahi hua hai.`,
     clockBreached: (name, duration) => `${name} ka time limit ${duration} pehle khatam ho chuka hai.`,
     clockRunning: (name, duration) => `${name} mein abhi ${duration} baaki hain.`,
+    complaintHeading: "Shikayat ka draft",
+    complaintCopyButton: "Copy karein",
+    complaintCopiedStatus: "Copy ho gaya.",
   },
 };
 

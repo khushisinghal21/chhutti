@@ -12,6 +12,32 @@
 
 import { computeTurn } from "./compute-turn.js";
 import { renderTimeline } from "./timeline.js";
+import { buildComplaint } from "./complaint.js";
+import { renderComplaintDraft } from "./complaint-view.js";
+import { getLocale } from "./i18n.js";
+
+let rulesPromise = null;
+
+/**
+ * Load packages/referee/rules/in.json's committed copy, fetching it only once.
+ * compute-turn.js and timeline.js each load their own copy the same way (same
+ * reasoning in each: no shared util module between these site files) -- this is the
+ * third and does not change that convention.
+ *
+ * :return: A promise of the parsed rules file.
+ */
+function loadRules() {
+  if (!rulesPromise) {
+    rulesPromise = fetch(new URL("./referee/rules/in.json", import.meta.url), { cache: "no-store" }).then((r) => {
+      if (!r.ok) {
+        rulesPromise = null;
+        throw new Error(`referee/rules/in.json is unavailable: HTTP ${r.status}.`);
+      }
+      return r.json();
+    });
+  }
+  return rulesPromise;
+}
 
 const GLOSSARY = {
   "pre-authorisation": "The insurer's one-time approval, before or at admission, that treatment will be covered. IRDAI gives the insurer up to one hour to decide (Master Circular on Health Insurance Business, 2024, Chapter I, paragraph 15).",
@@ -89,18 +115,26 @@ class SiteActions {
   static draftComplaintAction() {
     return {
       name: "draft_complaint",
-      description: "Drafts a complaint citing the exact circular paragraph, for the family to copy and send themselves. Never claim it was sent -- there is no send action.",
+      description: "Drafts a complaint about a breached three-hour discharge window, citing the exact circular paragraph and the real breach timestamps, for the family to copy and send themselves. Call this only after compute_turn has shown turn 'insurer' with clock.name 'discharge' and clock.breached true -- pass that exact call's clock.startedAt and clock.deadlineAt back verbatim. Refuses (ok: false) if the window has not actually passed yet. Never claim it was sent -- there is no send action.",
       effect: "read",
       inputSchema: {
         type: "object",
         additionalProperties: false,
-        required: ["claim_no"],
+        required: ["claim_no", "discharge_request_received_at", "deadline_at"],
         properties: {
           claim_no: {
             type: "string",
             minLength: 1,
             maxLength: 40,
             description: "The claim number this complaint is about.",
+          },
+          discharge_request_received_at: {
+            type: "number",
+            description: "compute_turn's clock.startedAt (epoch milliseconds) from the call that showed the breach, passed back exactly as returned -- never re-typed or guessed.",
+          },
+          deadline_at: {
+            type: "number",
+            description: "That same call's clock.deadlineAt (epoch milliseconds), passed back exactly as returned.",
           },
         },
       },
@@ -109,30 +143,28 @@ class SiteActions {
   }
 
   /**
-   * Build the complaint text. Task 10 replaces the body with the real verdict's
-   * timestamps, read from a prior compute_turn call; the citation text is final now.
+   * Build the complaint draft and render it as a copy-to-clipboard view (plan Task
+   * 10 Step 2) -- the same "render into the page, not only the chat" pattern
+   * compute_turn's own timeline follows.
    *
-   * :param args: The validated arguments, with claim_no.
-   * :return: {draft, note}
+   * :param args: The validated arguments, with claim_no, discharge_request_received_at
+   *   and deadline_at.
+   * :return: A promise of {ok: true, draft, note, usedLocale} or {ok: false, reason}.
    */
-  static draftComplaint(args) {
-    return {
-      draft: [
-        `Subject: Delay beyond the three-hour discharge window -- claim ${args.claim_no}`,
-        "",
-        "Under the Master Circular on Health Insurance Business, 2024 (IRDAI, Chapter I,",
-        "paragraph 16): \"Insurer shall grant final authorization within three hours of",
-        "the receipt of discharge authorization request from the hospital... If there is",
-        "any delay beyond three hours, the additional amount if any charged by the",
-        "hospital shall be borne by the insurer from shareholder's fund.\"",
-        "",
-        `Claim ${args.claim_no} has exceeded this three-hour window. I am asking the`,
-        "insurer to grant final authorization immediately and to confirm, in writing,",
-        "that any additional hospital charge arising from this delay will be borne by",
-        "the insurer from its shareholder's fund, as paragraph 16(b) requires.",
-      ].join("\n"),
-      note: "This is a draft for you to review, copy and send yourself -- Chhutti has not sent anything.",
-    };
+  static async draftComplaint(args) {
+    const rules = await loadRules();
+    const result = buildComplaint(
+      args.claim_no,
+      args.discharge_request_received_at,
+      args.deadline_at,
+      getLocale(),
+      rules
+    );
+    const container = document.querySelector("#complaint-draft");
+    if (container) {
+      renderComplaintDraft(container, result);
+    }
+    return result;
   }
 
   /**

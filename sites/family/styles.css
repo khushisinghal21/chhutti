@@ -257,6 +257,65 @@ body {
   color: var(--ink);
 }
 
+#complaint-draft {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  padding: 18px 20px;
+  margin-block: 8px 20px;
+}
+
+.complaint-heading {
+  margin: 0 0 10px;
+  color: var(--family);
+}
+
+.complaint-text {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 13.5px/1.5 ui-monospace, "SFMono-Regular", Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.complaint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.complaint-copy-button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--family);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.complaint-copy-status {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.complaint-note,
+.complaint-refused {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
 .page-footer {
   color: var(--muted);
   font-size: 12.5px;
