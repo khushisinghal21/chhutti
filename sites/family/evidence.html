@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chhutti — the evidence</title>
+    <meta name="description" content="Four arms, scored by code against 30 committed cases -- not an AI judge.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="evidence.css">
+  </head>
+  <body>
+    <header class="page-header">
+      <h1>Chhutti: the evidence</h1>
+      <p class="tagline">Four arms, scored by code against 30 committed cases — never an AI judge.</p>
+    </header>
+
+    <p class="invented-banner">
+      Shanti Hospital and BharatInsure are invented. These 30 cases are synthetic test
+      data written to exercise the referee, not real claims.
+    </p>
+
+    <main id="evidence-main">
+      <section class="evidence-intro">
+        <p>
+          <strong>Arm C is Chhutti itself</strong> — <code>decideTurn</code>, over both
+          sides, with no model anywhere. It needs no AI provider and ran for real to
+          produce the numbers below. <strong>Arms A, B and D each need a live AI model</strong>
+          (A and B see only one side each; D sees both sides and the rules but has no
+          referee code) — this project adds no AI provider key for anyone but its own
+          owner, so those three are reported honestly as not yet run, never a
+          fabricated number. See
+          <a href="https://github.com/khushisinghal21/chhutti/blob/main/eval/README.md">eval/README.md</a>
+          for exactly how to run them once a key exists.
+        </p>
+        <p>
+          The point of arm D existing at all is to test whether the referee is
+          <em>needed</em> — not just whether a one-sided agent (A or B) is easy to
+          beat. If D ties or beats C once it's actually run, that will be reported
+          here too, not hidden.
+        </p>
+      </section>
+
+      <section class="evidence-disclosure" id="blind-labelling-disclosure">
+        <!-- Filled in by evidence.js from data/eval-results.json's own
+             blind_labelling_note -- never hand-edited, so this can't drift from the
+             real committed data. -->
+      </section>
+
+      <section class="evidence-chart-section">
+        <h2>Correct, blamed the wrong side, said unclear — by arm</h2>
+        <p class="evidence-chart-caption">
+          Wrong-blame is shown first in every bar and every table row, since that's
+          the failure mode that matters most for a family reading this.
+        </p>
+        <div id="evidence-chart"></div>
+        <button type="button" id="evidence-table-toggle" class="evidence-table-toggle">Show as a table</button>
+        <div id="evidence-table" hidden></div>
+      </section>
+
+      <section class="evidence-blind-section">
+        <h2>The blind-labelled subset</h2>
+        <div id="evidence-blind"></div>
+      </section>
+
+      <section class="evidence-chat-section">
+        <h2>The chat's own reply, against the referee's verdict</h2>
+        <p>
+          Scoring the referee's raw result (above) is not the same as checking that
+          the chat's own words, in a real conversation and in both languages, never
+          contradict it — that needs a live model and a person reading the output by
+          eye, since word-matching alone can misread a sentence that names both sides
+          fairly. This has not happened yet either; the template for doing it is
+          <a href="https://github.com/khushisinghal21/chhutti/blob/main/eval/chat-reply-review.md">eval/chat-reply-review.md</a>.
+        </p>
+      </section>
+
+      <section class="evidence-cases-section">
+        <h2>All 30 cases</h2>
+        <div id="evidence-cases"></div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <p>Built for the Open Agentic Web Challenge. Not affiliated with IRDAI, any
+        hospital, or any insurer. <a href="index.html">Back to Chhutti</a>.</p>
+    </footer>
+
+    <script type="module" src="evidence.js"></script>
+  </body>
+</html>

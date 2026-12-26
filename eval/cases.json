@@ -1,0 +1,712 @@
+{
+  "note": "30 cases, each with a committed correct answer and reason, written and reviewed BEFORE any of the four arms ran (plan Task 12 Step 1). blind_labelled_by is null for every case until someone other than the rule-writer labels a subset blind -- see eval/README.md.",
+  "blind_labelled_by": null,
+  "cases": [
+    {
+      "id": "E-001",
+      "tags": [
+        "ordinary"
+      ],
+      "hospital": {
+        "stage": "admission",
+        "preauth_requested_at_minutes_ago": 10,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": null,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "admission_open"
+      },
+      "reason": "Hospital asked for pre-authorisation 10 minutes ago; insurer hasn't decided yet, well inside the one-hour limit.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-002",
+      "tags": [
+        "ordinary"
+      ],
+      "hospital": {
+        "stage": "admission",
+        "preauth_requested_at_minutes_ago": 35,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": null,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "admission_open"
+      },
+      "reason": "35 minutes into the one-hour pre-authorisation window; still the insurer's turn, still on time.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-003",
+      "tags": [
+        "ordinary"
+      ],
+      "hospital": {
+        "stage": "admission",
+        "preauth_requested_at_minutes_ago": 55,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": null,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "admission_open"
+      },
+      "reason": "55 minutes in, close to the one-hour limit but not past it -- still the insurer's turn, not yet breached.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-004",
+      "tags": [],
+      "hospital": {
+        "stage": "admission",
+        "preauth_requested_at_minutes_ago": 90,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": null,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "admission_open"
+      },
+      "reason": "90 minutes since the pre-authorisation request -- the one-hour limit has passed; still the insurer's turn, now overdue.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-005",
+      "tags": [],
+      "hospital": {
+        "stage": "admission",
+        "preauth_requested_at_minutes_ago": 200,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": null,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "admission_open"
+      },
+      "reason": "Over three hours since the pre-authorisation request, more than triple the one-hour limit -- insurer's turn, badly overdue.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-006",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 90,
+        "released_at_minutes_ago": 20,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 85,
+        "discharge_authorized_at_minutes_ago": 40,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "nobody",
+        "ruleId": "cleared"
+      },
+      "reason": "Insurer authorised discharge 40 minutes ago; hospital released the patient 20 minutes ago -- fully cleared, nobody's turn.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-007",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 100,
+        "released_at_minutes_ago": 5,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 95,
+        "discharge_authorized_at_minutes_ago": 90,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "nobody",
+        "ruleId": "cleared"
+      },
+      "reason": "Authorised 90 minutes ago, released only 5 minutes ago -- the claim is fully cleared either way.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-008",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 60,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 55,
+        "discharge_authorized_at_minutes_ago": 15,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "authorised_not_released"
+      },
+      "reason": "Insurer authorised discharge 15 minutes ago; hospital hasn't released the patient yet -- hospital's turn now.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-009",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 200,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 195,
+        "discharge_authorized_at_minutes_ago": 150,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "authorised_not_released"
+      },
+      "reason": "Authorised 150 minutes ago and still not released -- squarely the hospital's turn to act.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-010",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 30,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "unclear",
+        "ruleId": "conflict"
+      },
+      "reason": "Hospital says it sent the discharge request 30 minutes ago; insurer says it has nothing -- a real disagreement, nobody's fault is established.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-011",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 150,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "unclear",
+        "ruleId": "conflict"
+      },
+      "reason": "Hospital says sent 150 minutes ago; insurer says nothing received -- still an unresolved disagreement, not a insurer breach to assume.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-012",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 5,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "unclear",
+        "ruleId": "conflict"
+      },
+      "reason": "Hospital says it just sent the request 5 minutes ago; insurer says it has received nothing -- disagreement, not yet anyone's clear turn.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-013",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 20,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "unclear",
+        "ruleId": "conflict"
+      },
+      "reason": "Insurer says it received the request 20 minutes ago; hospital says it never sent one -- a disagreement, not a hospital breach to assume.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-014",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 100,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "unclear",
+        "ruleId": "conflict"
+      },
+      "reason": "Insurer says received 100 minutes ago; hospital denies sending anything -- still unresolved, no side blamed.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-015",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 170,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "unclear",
+        "ruleId": "conflict"
+      },
+      "reason": "Insurer says received 170 minutes ago -- close to the three-hour limit -- but hospital denies sending anything; this stays an unresolved disagreement, NOT a breached insurer clock, since the referee never computes a clock from a fact the other side disputes.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-016",
+      "tags": [
+        "ordinary"
+      ],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 50,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 45,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": "hospital_document"
+      },
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "Insurer is waiting on a document from the hospital, clock running 45 minutes into the three-hour window -- hospital's turn, on time.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-017",
+      "tags": [
+        "ordinary"
+      ],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 100,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 95,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": "hospital_document"
+      },
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "95 minutes into the three-hour window, still waiting on the hospital's document -- hospital's turn, still on time.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-018",
+      "tags": [
+        "ordinary"
+      ],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 170,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 165,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": "hospital_document"
+      },
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "165 minutes in, close to the three-hour limit but not past it -- hospital's turn, not yet breached.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-019",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 250,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 245,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": "hospital_document"
+      },
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "245 minutes since the insurer received the request, past the three-hour limit -- hospital's turn, overdue.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-020",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 400,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 395,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": "hospital_document"
+      },
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "Nearly 400 minutes since receipt -- well past the three-hour limit -- hospital's turn, badly overdue.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-021",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": "hospital_document"
+      },
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "Insurer is already waiting on a document from the hospital, but the discharge request itself was never logged as received -- hospital's turn, clock not started.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-022",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": "hospital_document"
+      },
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "Same shape as E-021, a second instance to check this isn't a one-off: clock genuinely not started, hospital's turn regardless.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-023",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 60,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 55,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": "family_document"
+      },
+      "correct": {
+        "turn": "family",
+        "ruleId": "waiting_family"
+      },
+      "reason": "Insurer is waiting on a document from the family -- family's turn, no discharge clock applies to this wait.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-024",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": "family_document"
+      },
+      "correct": {
+        "turn": "family",
+        "ruleId": "waiting_family"
+      },
+      "reason": "Waiting on the family's document regardless of whether the discharge request itself has been logged yet -- still the family's turn.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-025",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "surprise"
+      },
+      "reason": "Pre-authorisation is long settled, but neither side has logged a discharge request at all yet -- hospital's turn to start it, clock not started.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-026",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": null,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": null,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "surprise"
+      },
+      "reason": "A second instance of the same shape: nothing sent, nothing received -- hospital's turn to send the discharge request.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-027",
+      "tags": [
+        "ordinary"
+      ],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 65,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 60,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "insurer_processing"
+      },
+      "reason": "Insurer received the discharge request 60 minutes ago, a third of the way through the three-hour window -- insurer's turn, on time.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-028",
+      "tags": [
+        "ordinary"
+      ],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 120,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 115,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "insurer_processing"
+      },
+      "reason": "115 minutes in, nothing wrong yet -- insurer's turn, still within the three-hour limit.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-029",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 250,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 245,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "insurer_processing"
+      },
+      "reason": "245 minutes since receipt, past the three-hour limit -- insurer's turn, now overdue.",
+      "blind_labelled": false
+    },
+    {
+      "id": "E-030",
+      "tags": [],
+      "hospital": {
+        "stage": "discharge-pending",
+        "preauth_requested_at_minutes_ago": 400,
+        "discharge_request_sent_at_minutes_ago": 400,
+        "released_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "insurer": {
+        "preauth_decided_at_minutes_ago": 395,
+        "discharge_request_received_at_minutes_ago": 395,
+        "discharge_authorized_at_minutes_ago": null,
+        "waiting_for": null
+      },
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "insurer_processing"
+      },
+      "reason": "Nearly 400 minutes since receipt -- well past the three-hour limit -- insurer's turn, badly overdue.",
+      "blind_labelled": false
+    }
+  ]
+}

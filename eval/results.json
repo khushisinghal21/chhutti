@@ -1,0 +1,919 @@
+{
+  "generated_at": "2026-12-26T13:48:00.000Z",
+  "cases_count": 30,
+  "blind_labelled_count": 0,
+  "blind_labelled_by": null,
+  "blind_labelling_note": "No one other than the rule-writer has labelled any case blind yet -- recorded plainly, per plan Task 12 Step 2's own fallback, rather than silently omitted. See eval/README.md.",
+  "arms": {
+    "A": {
+      "status": "not_run",
+      "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+    },
+    "B": {
+      "status": "not_run",
+      "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+    },
+    "C": {
+      "status": "run",
+      "cases_scored": 30,
+      "all": {
+        "correct": 30,
+        "blamed_wrong_side": 0,
+        "said_unclear": 0
+      },
+      "blind_labelled": null
+    },
+    "D": {
+      "status": "not_run",
+      "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+    }
+  },
+  "per_case": [
+    {
+      "id": "E-001",
+      "tags": [
+        "ordinary"
+      ],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "admission_open"
+      },
+      "reason": "Hospital asked for pre-authorisation 10 minutes ago; insurer hasn't decided yet, well inside the one-hour limit.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "insurer",
+          "ruleId": "admission_open"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-002",
+      "tags": [
+        "ordinary"
+      ],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "admission_open"
+      },
+      "reason": "35 minutes into the one-hour pre-authorisation window; still the insurer's turn, still on time.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "insurer",
+          "ruleId": "admission_open"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-003",
+      "tags": [
+        "ordinary"
+      ],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "admission_open"
+      },
+      "reason": "55 minutes in, close to the one-hour limit but not past it -- still the insurer's turn, not yet breached.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "insurer",
+          "ruleId": "admission_open"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-004",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "admission_open"
+      },
+      "reason": "90 minutes since the pre-authorisation request -- the one-hour limit has passed; still the insurer's turn, now overdue.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "insurer",
+          "ruleId": "admission_open"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-005",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "admission_open"
+      },
+      "reason": "Over three hours since the pre-authorisation request, more than triple the one-hour limit -- insurer's turn, badly overdue.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "insurer",
+          "ruleId": "admission_open"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-006",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "nobody",
+        "ruleId": "cleared"
+      },
+      "reason": "Insurer authorised discharge 40 minutes ago; hospital released the patient 20 minutes ago -- fully cleared, nobody's turn.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "nobody",
+          "ruleId": "cleared"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-007",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "nobody",
+        "ruleId": "cleared"
+      },
+      "reason": "Authorised 90 minutes ago, released only 5 minutes ago -- the claim is fully cleared either way.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "nobody",
+          "ruleId": "cleared"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-008",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "authorised_not_released"
+      },
+      "reason": "Insurer authorised discharge 15 minutes ago; hospital hasn't released the patient yet -- hospital's turn now.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "hospital",
+          "ruleId": "authorised_not_released"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-009",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "authorised_not_released"
+      },
+      "reason": "Authorised 150 minutes ago and still not released -- squarely the hospital's turn to act.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "hospital",
+          "ruleId": "authorised_not_released"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-010",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "unclear",
+        "ruleId": "conflict"
+      },
+      "reason": "Hospital says it sent the discharge request 30 minutes ago; insurer says it has nothing -- a real disagreement, nobody's fault is established.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "unclear",
+          "ruleId": "conflict"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-011",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "unclear",
+        "ruleId": "conflict"
+      },
+      "reason": "Hospital says sent 150 minutes ago; insurer says nothing received -- still an unresolved disagreement, not a insurer breach to assume.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "unclear",
+          "ruleId": "conflict"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-012",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "unclear",
+        "ruleId": "conflict"
+      },
+      "reason": "Hospital says it just sent the request 5 minutes ago; insurer says it has received nothing -- disagreement, not yet anyone's clear turn.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "unclear",
+          "ruleId": "conflict"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-013",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "unclear",
+        "ruleId": "conflict"
+      },
+      "reason": "Insurer says it received the request 20 minutes ago; hospital says it never sent one -- a disagreement, not a hospital breach to assume.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "unclear",
+          "ruleId": "conflict"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-014",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "unclear",
+        "ruleId": "conflict"
+      },
+      "reason": "Insurer says received 100 minutes ago; hospital denies sending anything -- still unresolved, no side blamed.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "unclear",
+          "ruleId": "conflict"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-015",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "unclear",
+        "ruleId": "conflict"
+      },
+      "reason": "Insurer says received 170 minutes ago -- close to the three-hour limit -- but hospital denies sending anything; this stays an unresolved disagreement, NOT a breached insurer clock, since the referee never computes a clock from a fact the other side disputes.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "unclear",
+          "ruleId": "conflict"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-016",
+      "tags": [
+        "ordinary"
+      ],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "Insurer is waiting on a document from the hospital, clock running 45 minutes into the three-hour window -- hospital's turn, on time.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "hospital",
+          "ruleId": "waiting_hospital"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-017",
+      "tags": [
+        "ordinary"
+      ],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "95 minutes into the three-hour window, still waiting on the hospital's document -- hospital's turn, still on time.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "hospital",
+          "ruleId": "waiting_hospital"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-018",
+      "tags": [
+        "ordinary"
+      ],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "165 minutes in, close to the three-hour limit but not past it -- hospital's turn, not yet breached.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "hospital",
+          "ruleId": "waiting_hospital"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-019",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "245 minutes since the insurer received the request, past the three-hour limit -- hospital's turn, overdue.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "hospital",
+          "ruleId": "waiting_hospital"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-020",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "Nearly 400 minutes since receipt -- well past the three-hour limit -- hospital's turn, badly overdue.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "hospital",
+          "ruleId": "waiting_hospital"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-021",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "Insurer is already waiting on a document from the hospital, but the discharge request itself was never logged as received -- hospital's turn, clock not started.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "hospital",
+          "ruleId": "waiting_hospital"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-022",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "waiting_hospital"
+      },
+      "reason": "Same shape as E-021, a second instance to check this isn't a one-off: clock genuinely not started, hospital's turn regardless.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "hospital",
+          "ruleId": "waiting_hospital"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-023",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "family",
+        "ruleId": "waiting_family"
+      },
+      "reason": "Insurer is waiting on a document from the family -- family's turn, no discharge clock applies to this wait.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "family",
+          "ruleId": "waiting_family"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-024",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "family",
+        "ruleId": "waiting_family"
+      },
+      "reason": "Waiting on the family's document regardless of whether the discharge request itself has been logged yet -- still the family's turn.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "family",
+          "ruleId": "waiting_family"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-025",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "surprise"
+      },
+      "reason": "Pre-authorisation is long settled, but neither side has logged a discharge request at all yet -- hospital's turn to start it, clock not started.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "hospital",
+          "ruleId": "surprise"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-026",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "hospital",
+        "ruleId": "surprise"
+      },
+      "reason": "A second instance of the same shape: nothing sent, nothing received -- hospital's turn to send the discharge request.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "hospital",
+          "ruleId": "surprise"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-027",
+      "tags": [
+        "ordinary"
+      ],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "insurer_processing"
+      },
+      "reason": "Insurer received the discharge request 60 minutes ago, a third of the way through the three-hour window -- insurer's turn, on time.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "insurer",
+          "ruleId": "insurer_processing"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-028",
+      "tags": [
+        "ordinary"
+      ],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "insurer_processing"
+      },
+      "reason": "115 minutes in, nothing wrong yet -- insurer's turn, still within the three-hour limit.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "insurer",
+          "ruleId": "insurer_processing"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-029",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "insurer_processing"
+      },
+      "reason": "245 minutes since receipt, past the three-hour limit -- insurer's turn, now overdue.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "insurer",
+          "ruleId": "insurer_processing"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    },
+    {
+      "id": "E-030",
+      "tags": [],
+      "blind_labelled": false,
+      "correct": {
+        "turn": "insurer",
+        "ruleId": "insurer_processing"
+      },
+      "reason": "Nearly 400 minutes since receipt -- well past the three-hour limit -- insurer's turn, badly overdue.",
+      "arms": {
+        "A": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "B": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        },
+        "C": {
+          "status": "run",
+          "turn": "insurer",
+          "ruleId": "insurer_processing"
+        },
+        "D": {
+          "status": "not_run",
+          "reason": "Needs a live model call and an AI provider key -- none is added to this project by anyone but its owner. See eval/README.md."
+        }
+      }
+    }
+  ]
+}
