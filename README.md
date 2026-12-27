@@ -128,12 +128,31 @@ node <agentic-web>/conformance/check_site.mjs http://127.0.0.1:8198/ --local-sit
 Run the full test suite (pure code, no browser, no key):
 
 ```bash
-node --test packages/referee/*.test.mjs sites/family/tests/*.test.mjs sites/hospital/tests/*.test.mjs
+node --test packages/referee/*.test.mjs sites/family/tests/*.test.mjs sites/hospital/tests/*.test.mjs eval/*.test.mjs desk-kit/*.test.mjs
 ```
 
-`scripts/local-bridge-check.mjs` exercises the real cross-origin bridge mechanics (the
-consent dialog, two real `ActionBridgeClient` connections) entirely locally, with
-three loopback origins standing in for the three real ones — no deploy, no key.
+`scripts/local-bridge-check.mjs` and `scripts/local-resilience-check.mjs` exercise the
+real cross-origin bridge mechanics (the consent dialog, two real `ActionBridgeClient`
+connections, a hanging bridge, a dead path) entirely locally, with loopback origins
+standing in for the real ones — no deploy, no key.
+
+## The evidence
+
+`eval/` runs four arms against 30 committed cases and scores them by code, never an
+AI judge — see [`eval/README.md`](eval/README.md). Arm C (the referee itself) needs
+no AI provider and runs for real: **30/30 correct, 0 wrong-blame, 0 unclear**. Arms A,
+B and D each need a live model and this project adds no AI provider key for anyone
+but its owner, so they're reported honestly as not yet run. The rendered results are
+at `sites/family/evidence.html` (linked from the family site's own footer).
+
+## The desk kit
+
+The hospital and insurer desks share one mechanical pattern underneath: a typed
+`read_status` action, shared cross-site through an action bridge. [`desk-kit/`](desk-kit/)
+extracts that layer so it can be reused on its own, from a `desk.json` plus one
+generator script — see [`desk-kit/README.md`](desk-kit/README.md). It does not
+generate a desk's actual agent (its HOCON, instructions, or refusal policy) — that
+stays hand-written on purpose.
 
 ## Current deployment
 

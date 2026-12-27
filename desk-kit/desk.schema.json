@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "desk.json",
+  "description": "Describes one 'desk' (a one-sided typed status check, shared cross-site through an action bridge) in enough detail for generate-desk.mjs to emit a working read_status action and a data file skeleton. This is the mechanical read_status/bridge-actions.js layer every desk in this project shares -- not the agent network itself (the HOCON, the front agent's instructions, any refusal policy prose). That stays hand-written: a desk's actual conversational behaviour is not boilerplate, and templating it would just hide the one part a reader most needs to see for themselves.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deskName", "displayName", "dataFile", "callerOrigins", "fields"],
+  "properties": {
+    "deskName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "A short lowercase identifier, e.g. \"hospital\". Used only in generated comments and file paths -- never sent over the wire."
+    },
+    "displayName": {
+      "type": "string",
+      "description": "The human-readable name used in generated descriptions, e.g. \"Shanti Hospital\"."
+    },
+    "functionName": {
+      "type": "string",
+      "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$",
+      "default": "readStatus",
+      "description": "The JS function name generated for the read_status handler and imported by the generated bridge-actions.js."
+    },
+    "dataFile": {
+      "type": "string",
+      "description": "Filename (not path) of this desk's own case data, read relative to data/, e.g. \"hospital-cases.json\"."
+    },
+    "callerOrigins": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "format": "uri" },
+      "description": "Exact origins (never \"*\") allowed to call this desk's shared read_status over the bridge -- CHHUTTI_SPEC.md S3.2."
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional override for the generated action's top-level description. A sensible default is built from displayName and fields if omitted."
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Every field read_status returns, AFTER claim_no (which every desk always returns first, and which is never configurable here). Order is preserved in the generated outputSchema's own required list.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "kind"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "kind": { "type": "string", "enum": ["time", "enum"] },
+          "enumValues": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Required when kind is \"enum\". For a \"waiting_for\"-shaped field, include \"none\" explicitly -- the generator does not add it implicitly, so every desk's actual allowed values are visible here, not assumed."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional per-field description carried into the generated outputSchema property."
+          }
+        }
+      }
+    }
+  }
+}

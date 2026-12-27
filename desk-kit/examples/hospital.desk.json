@@ -1,0 +1,15 @@
+{
+  "deskName": "hospital",
+  "displayName": "Shanti Hospital",
+  "functionName": "readStatus",
+  "dataFile": "hospital-cases.json",
+  "callerOrigins": ["https://chhutti.vercel.app"],
+  "description": "Reads this hospital's own-side status for one claim: its stage (admission or discharge-pending), when pre-authorisation was requested, when the discharge request was sent to the insurer, when the patient was released, and what the hospital is waiting for, if anything. Never returns a diagnosis or a patient's name -- there is no such field.",
+  "fields": [
+    { "name": "stage", "kind": "enum", "enumValues": ["admission", "discharge-pending"] },
+    { "name": "preauth_requested_at", "kind": "time", "description": "When pre-authorisation was requested, in ISO 8601, or \"\" when not yet requested." },
+    { "name": "discharge_request_sent_at", "kind": "time", "description": "When the discharge request was sent to the insurer, in ISO 8601, or \"\" when not yet sent." },
+    { "name": "released_at", "kind": "time", "description": "When the patient was released, in ISO 8601, or \"\" when not yet released." },
+    { "name": "waiting_for", "kind": "enum", "enumValues": ["none", "hospital_document", "insurer_response", "family_document"] }
+  ]
+}
