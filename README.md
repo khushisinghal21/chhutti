@@ -156,12 +156,15 @@ stays hand-written on purpose.
 
 ## Current deployment
 
-The family site is live at `chhutti-family.vercel.app` (a working URL used while
-building; `chhutti.vercel.app` is reserved for the submission itself but not yet
-deployed to). The two desk sites are not deployed yet — `compute-turn.js` and each
-desk's own `bridge-actions.js` already point at their intended production addresses
-(`shanti-hospital-desk.vercel.app`, `bharat-insure-desk.vercel.app`), ready for that
-deploy. For exactly what's built, verified, and what's left, see the day-by-day status
+All three sites are live:
+
+- Family site, the entry: https://chhutti-family.vercel.app
+- Hospital desk: https://shanti-hospital-desk.vercel.app
+- Insurer desk: https://bharat-insure-desk.vercel.app
+
+"Ask both desks live" on the family site contacts both desk sites after you agree. It
+needs no AI key. The chat does need a model, and the site's own key is not set yet.
+For exactly what's built, verified, and what's left, see the day-by-day status
 line at the top of
 [`docs/superpowers/plans/2026-12-25-chhutti.md`](docs/superpowers/plans/2026-12-25-chhutti.md).
 

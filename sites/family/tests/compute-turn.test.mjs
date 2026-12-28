@@ -155,3 +155,16 @@ test('a disagreement between the two desks is never blamed on either side', asyn
   assert.equal(result.hospitalSilent, false);
   assert.equal(result.insurerSilent, false);
 });
+
+test('the consent step is told which claim number will be sent', async () => {
+  let shown;
+  await computeTurn(CLAIM, { now: NOW, confirm: async (claimNo) => { shown = claimNo; return false; } });
+  assert.equal(shown, CLAIM);
+});
+
+test('every item in the consent prompt says what is sent, so it never prints "undefined"', () => {
+  const source = readFileSync(new URL('../compute-turn.js', import.meta.url), 'utf8');
+  const prompt = source.slice(source.indexOf('export function confirmContact'), source.indexOf('function declinedResult'));
+  const items = prompt.match(/action: "/g).length;
+  assert.equal(prompt.match(/arguments: \{ claim_no: claimNo \}/g).length, items);
+});

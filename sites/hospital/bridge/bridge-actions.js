@@ -24,7 +24,7 @@ class BridgeActions {
    * no server here to send a CORS header).
    */
   static CALLERS = [
-    "https://chhutti.vercel.app",
+    "https://chhutti-family.vercel.app",
   ];
 
   /**

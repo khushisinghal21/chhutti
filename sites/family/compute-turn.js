@@ -121,9 +121,11 @@ export async function fetchDeskStatus(origin, claimNo) {
  * this result before doing anything else, so there is no path where one desk gets
  * contacted and the other doesn't because of the answer here.
  *
+ * :param claimNo: The claim number each desk will be sent. Shown in the prompt, since it
+ *   is the only thing that leaves this page (the dialog prints each item's `arguments`).
  * :return: A promise of true if the visitor agreed to contact both desks.
  */
-export function confirmContact() {
+export function confirmContact(claimNo) {
   return reviewActions(
     [
       {
@@ -131,12 +133,14 @@ export function confirmContact() {
         origin: HOSPITAL_ORIGIN,
         effect: "read",
         description: "Reads this claim's hospital-side status: stage, since when, and what it is waiting for. Never a diagnosis or a name.",
+        arguments: { claim_no: claimNo },
       },
       {
         action: "Ask BharatInsure desk",
         origin: INSURER_ORIGIN,
         effect: "read",
         description: "Reads this claim's insurer-side status: since when, and what it is waiting for. Never a diagnosis or a name.",
+        arguments: { claim_no: claimNo },
       },
     ],
     "Contact both desks about this claim?"
@@ -225,7 +229,7 @@ export async function computeTurn(
   claimNo,
   { now = Date.now(), confirm = confirmContact, fetchStatus = fetchDeskStatus } = {}
 ) {
-  const confirmed = await confirm();
+  const confirmed = await confirm(claimNo);
   if (!confirmed) {
     return declinedResult();
   }

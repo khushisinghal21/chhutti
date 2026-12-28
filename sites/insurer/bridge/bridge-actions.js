@@ -17,7 +17,7 @@ class BridgeActions {
    * stage and timestamps are not public page content, so every caller is named.
    */
   static CALLERS = [
-    "https://chhutti.vercel.app",
+    "https://chhutti-family.vercel.app",
   ];
 
   /**

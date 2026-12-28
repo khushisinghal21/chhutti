@@ -86,13 +86,13 @@ async function setUpCopies(scratchDir) {
 
   const bridgePath = path.join(scratchDir, "insurer", "bridge", "bridge-actions.js");
   let b = await readFile(bridgePath, "utf8");
-  const probe = '  static CALLERS = [\n    "https://chhutti.vercel.app",\n  ];';
+  const probe = '  static CALLERS = [\n    "https://chhutti-family.vercel.app",\n  ];';
   if (!b.includes(probe)) {
     throw new Error(`insurer's bridge-actions.js CALLERS block has changed shape -- update this script's patch.`);
   }
   b = b.replace(
     probe,
-    '  static CALLERS = [\n    "https://chhutti.vercel.app",\n    "http://[::1]:8313", // LOCAL RESILIENCE CHECK OVERRIDE -- never commit this value\n  ];'
+    '  static CALLERS = [\n    "https://chhutti-family.vercel.app",\n    "http://[::1]:8313", // LOCAL RESILIENCE CHECK OVERRIDE -- never commit this value\n  ];'
   );
   await writeFile(bridgePath, b);
 

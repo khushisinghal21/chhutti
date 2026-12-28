@@ -3,7 +3,7 @@
   "displayName": "BharatInsure",
   "functionName": "readStatus",
   "dataFile": "insurer-cases.json",
-  "callerOrigins": ["https://chhutti.vercel.app"],
+  "callerOrigins": ["https://chhutti-family.vercel.app"],
   "description": "Reads BharatInsure's own record for one claim number: the pre-authorisation and discharge-authorization timestamps BharatInsure holds, and what BharatInsure is waiting for, if anything. Does not report a stage -- only the hospital desk does. Never returns a diagnosis or a patient's name -- this desk holds neither.",
   "fields": [
     { "name": "preauth_decided_at", "kind": "time", "description": "When BharatInsure decided pre-authorisation, in ISO 8601, or \"\" when not yet decided." },

@@ -4,7 +4,7 @@
 
 > Changes are listed at the bottom under **Changelog**. v2.1 adds the LICENSE and the desk kit, and rewrites git history (on the project owner's explicit decision) to redact judge names. v2.0 builds and runs the four-arm evidence: 30 committed cases, arm C (the referee itself) scoring 30/30 with no AI needed, `/evidence` rendering it. v1.9 confirms resilience with real browser timing evidence for a hanging bridge and a dead path, and confirms the bundled snapshot works with both desks genuinely down. v1.8 rebuilds the complaint draft to cite `rules/in.json`'s circular text directly instead of a hand-typed (and slightly overclaiming) copy, adds real breach timestamps, and gives it a copy-to-clipboard view with no send button. v1.7 fixes an on-time case's bare, context-free sentence and adds a regression checker for the hospital desk's refusal policy. v1.6 adds a three-way language toggle (English, Hindi, Hinglish) over a new `ruleId`-driven localizer, detailed in the new §3.10. v1.5 fixes a real bug caught by running all 8 sample cases through the actual desk code rather than hand-made inputs — the two desks sent inconsistent, partly-optional reply shapes that `decideTurn` rejected outright — by introducing one wire format both desks follow and a `normaliseReply` translation layer; switches the sample data from fixed calendar dates to minutes-before-the-visit, so a demo case never goes stale; copies the referee into the family site itself, since Vercel only ever publishes `sites/family/`; and hardens the model proxy's spending guard. v1.4 made the India rules a single data file, fixed two untrue referee sentences, added a fourth evaluation arm, and tightened the competitive framing and scope. v1.3 corrected the bridge *transport* a second time and added judge-alignment wording that v1.4 removed (the underlying features stayed). v1.2 corrected it once already; v1.1 removed `sly_data` and first reordered the referee's rules.
 >
-> **Domain:** `chhutti.vercel.app` is confirmed available and has been reserved as an empty Vercel project. It has not been deployed to. Both desks' `callerOrigins` already name it (not a temporary preview domain), so nothing needs to change there once a deploy happens.
+> **Domain:** the family site is `chhutti-family.vercel.app`. `chhutti.vercel.app` belongs to a Vercel project outside this account and could not be claimed, so nothing here may trust it. All three sites were deployed on 28 December, and both desks' `callerOrigins` name only the family site's real address.
 
 Chhutti tells a patient's family in India who is holding up a cashless hospital discharge, and why. It is one submitted site — the family site — backed by two companion desk sites, and it answers the question by calling each desk's own typed status check directly, as plain code, and comparing the two clocks against one published rules file.
 
@@ -71,11 +71,11 @@ Three separate Vercel projects. **Only the family site is submitted to the hacka
 
 | Role | Origin | Network URL | Front agent | Submitted? |
 | --- | --- | --- | --- | --- |
-| Family site (the submission) | `chhutti.vercel.app` | `/agents/chhutti` | `chhutti` | **Yes — the only entry** |
+| Family site (the submission) | `chhutti-family.vercel.app` | `/agents/chhutti` | `chhutti` | **Yes — the only entry** |
 | Hospital desk | `shanti-hospital-desk.vercel.app` | `/agents/hospital_desk` | `hospital_desk` | No — supporting site |
 | Insurer desk | `bharat-insure-desk.vercel.app` | `/agents/insurer_desk` | `insurer_desk` | No — supporting site |
 
-Each desk's agent knows **only its own side**. Its `read_status` action definition (in `bridge/bridge-actions.js`) answers only for `callerOrigins: ["https://chhutti.vercel.app"]` — a field the auto-generated `bridge/action-bridge.html` checks against `event.origin` at runtime, client-side, not a server CORS header, since there is no server here to send one.
+Each desk's agent knows **only its own side**. Its `read_status` action definition (in `bridge/bridge-actions.js`) answers only for `callerOrigins: ["https://chhutti-family.vercel.app"]` — a field the auto-generated `bridge/action-bridge.html` checks against `event.origin` at runtime, client-side, not a server CORS header, since there is no server here to send one.
 
 **What the bridge does *not* do:** it does not hide `hospital-cases.json` or `insurer-cases.json`. Those stay public files, fetchable by anyone, exactly like the manifest (§2). `callerOrigins` limits who gets a convenient typed *answer* through the bridge call; it is not, and must never be described as, a way to keep the underlying data private. The data is already safe to publish only because it never contains a diagnosis or a name (§2) — the bridge adds convenience and a consistent shape, not confidentiality.
 
@@ -97,7 +97,7 @@ Both `website_compute_turn`, `website_draft_complaint` **and** `website_glossary
 | --- | --- |
 | `hospital_desk` *(front agent)* | Conversational side: answers general questions about the stage, using its **own** `website_read_status` tool (the same `read_status` handler the bridge module exposes cross-site — see below), and refuses, on principle, any question about a diagnosis or a patient's name. |
 | `hospital_billing` | Whether the final bill is ready, and the non-payable amount. |
-| `bridge/bridge-actions.js` (hand-written) | Exports `registerActions`, registering exactly one action: `read_status(claim_no)`, with `effect:"read"`, `availability:"bridge"`, `callerOrigins: ["https://chhutti.vercel.app"]`, and an `outputSchema` matching the hospital schema below — so a malformed reply fails the runtime's own `validateData` before it ever leaves this origin. `build_network.mjs` auto-generates `bridge/action-bridge.html` and `bridge/agent-manifest.json` from this; neither is hand-edited. |
+| `bridge/bridge-actions.js` (hand-written) | Exports `registerActions`, registering exactly one action: `read_status(claim_no)`, with `effect:"read"`, `availability:"bridge"`, `callerOrigins: ["https://chhutti-family.vercel.app"]`, and an `outputSchema` matching the hospital schema below — so a malformed reply fails the runtime's own `validateData` before it ever leaves this origin. `build_network.mjs` auto-generates `bridge/action-bridge.html` and `bridge/agent-manifest.json` from this; neither is hand-edited. |
 
 **One handler, registered twice:** `read_status(claim_no)` is written once, in `bridge/bridge-actions.js`. It is registered (a) as `website_read_status` in `hospital_desk`'s own `actions.agentTools` and its front agent's `tools`, so the front agent can actually answer a status question — and (b) for cross-site use through `action-bridge.html`, which the family site's own code reaches directly with `ActionBridgeClient` (§3.5). Same code, two callers.
 
@@ -323,6 +323,12 @@ The diagnosis-refusal demo and the complaint draft move to the written descripti
 ---
 
 ## Changelog
+
+**v2.2, live on three origins:**
+- Corrected the family site's address. v2.1 and earlier said `chhutti.vercel.app` was available and reserved; it was not. Both desks trusted that address, which someone else controls. They now trust only `chhutti-family.vercel.app`.
+- Gave each desk a `vercel.json`, so other sites can read its public manifest and network file. Test files are no longer published.
+- The consent prompt printed "undefined" under each desk. It now shows the claim number, the only thing sent.
+- Added "Ask both desks live": the real cross-site check, with consent and no AI key. "Show this case" still uses the bundled replies and works with both desks down.
 
 **v2.1 (this version), LICENSE, the desk kit, and a history rewrite (plan Task 13):**
 - Added `LICENSE` (Apache 2.0), copied verbatim from `sites/*/runtime/LICENSE.txt` (the `nsdeploy` runtime every site already carries), matching it exactly rather than introducing a second, slightly-different copy.
